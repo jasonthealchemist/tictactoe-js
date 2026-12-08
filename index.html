@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tic-Tac-Toe – Retro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="symbols"></defs></svg>
+
+<main class="screen">
+  <div class="inner">
+    <header>
+      <span class="icon" aria-hidden="true"></span>
+      <h1>TIC-TAC-TOE</h1>
+      <span class="icon" aria-hidden="true"></span>
+    </header>
+
+    <!-- LANDING: how to play + create / join / watch -->
+    <section id="view-landing" class="view landing">
+      <h2 class="sub">HOW TO PLAY</h2>
+      <ol class="howto">
+        <li>Press <b>CREATE ROOM</b> and share the code, or type a friend’s code and press <b>JOIN</b>.</li>
+        <li>The game starts when two players are in. Player 1 is <b>X</b>, Player 2 is <b>O</b>.</li>
+        <li>Take turns tapping a square. <b>Three in a row</b> wins!</li>
+        <li>Press <b>WATCH</b> with a code to spectate.</li>
+      </ol>
+      <button id="btn-create" class="btn">CREATE ROOM</button>
+      <div class="join">
+        <input id="join-key" maxlength="8" placeholder="CODE" autocomplete="off" aria-label="Room code">
+        <button id="btn-join" class="btn alt">JOIN</button>
+        <button id="btn-watch" class="btn alt">WATCH</button>
+      </div>
+      <p id="landing-msg" class="msg" role="alert"></p>
+    </section>
+
+    <!-- GAME -->
+    <section id="view-game" class="view" hidden>
+      <div class="hud">
+        <div class="room">ROOM <b id="room-code"></b><button id="btn-copy" class="btn mini">COPY</button></div>
+        <button id="btn-quit" class="btn mini">QUIT</button>
+      </div>
+      <div class="scoreboard" aria-label="Scoreboard">
+        <div id="lbl-you" class="who"><span id="name-you"></span><small>WINS <b id="score-you">0</b></small></div>
+        <div class="mid">DRAWS <b id="score-draws">0</b></div>
+        <div id="lbl-opp" class="who right"><span id="name-opp"></span><small>WINS <b id="score-opp">0</b></small></div>
+      </div>
+      <div class="frame"><div class="board-frame"><div class="board" id="board" role="grid" aria-label="Tic-tac-toe board"></div></div></div>
+      <p id="turn-label" class="turn" role="status" aria-live="polite"></p>
+    </section>
+  </div>
+
+  <p id="toast" class="toast" role="status" aria-live="polite" hidden></p>
+
+  <div class="overlay" id="m-lobby" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="lobby-title">
+    <h2 id="lobby-title">LOBBY</h2><p>Waiting for another player to join…</p><p class="code" id="lobby-code"></p>
+    <div class="actions"><button id="btn-lobby-copy" class="btn alt">COPY CODE</button><button id="btn-lobby-cancel" class="btn">CANCEL</button></div>
+  </div></div>
+
+  <div class="overlay" id="m-result" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="result-title">
+    <h2 id="result-title"></h2><p id="result-text"></p>
+    <div class="actions"><button id="btn-again" class="btn">PLAY AGAIN</button><button id="btn-result-quit" class="btn alt">QUIT</button></div>
+  </div></div>
+
+  <div class="overlay" id="m-rematch" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="rematch-title">
+    <h2 id="rematch-title">WAITING…</h2><p>The next round starts when your opponent presses PLAY AGAIN too.</p>
+    <div class="actions"><button id="btn-rematch-quit" class="btn alt">QUIT</button></div>
+  </div></div>
+
+  <div class="overlay" id="m-quit" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="quit-title">
+    <h2 id="quit-title">QUIT?</h2><p id="quit-text">This ends the game for both players.</p>
+    <div class="actions"><button id="btn-quit-yes" class="btn">YES, QUIT</button><button id="btn-quit-no" class="btn alt">KEEP PLAYING</button></div>
+  </div></div>
+
+  <div class="overlay" id="m-left" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="left-title">
+    <h2 id="left-title">GAME ENDED</h2><p id="left-text">The other player left the game.</p>
+    <div class="actions"><button id="btn-left-home" class="btn">BACK TO HOME</button></div>
+  </div></div>
+</main>
+<script src="js/config.js"></script>
+<script src="js/dom.js"></script>
+<script src="js/api.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/board.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/session.js"></script>
+<script src="js/lobby.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
+ 

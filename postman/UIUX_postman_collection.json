@@ -1,0 +1,158 @@
+{
+  "info": {
+    "_postman_id": "21897583-0e5b-4d3c-b90c-c6adc13b4842",
+    "name": "API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "33738238",
+    "_collection_link": "https://go.postman.co/collection/33738238-21897583-0e5b-4d3c-b90c-c6adc13b4842?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "CREATE GAME",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/tictactoe/tictactoeserver/createGame?key=louie",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "tictactoe",
+            "tictactoeserver",
+            "createGame"
+          ],
+          "query": [
+            {
+              "key": "key",
+              "value": "louie"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "CHECK GAME ROOM STATUS",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/tictactoe/tictactoeserver/check?key=x",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "tictactoe",
+            "tictactoeserver",
+            "check"
+          ],
+          "query": [
+            {
+              "key": "key",
+              "value": "x"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "UPDATE TO ADD MOVE",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/tictactoe/tictactoeserver/move?key=5vQn&tile=X&y=0&x=0",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "tictactoe",
+            "tictactoeserver",
+            "move"
+          ],
+          "query": [
+            {
+              "key": "key",
+              "value": "5vQn"
+            },
+            {
+              "key": "tile",
+              "value": "X"
+            },
+            {
+              "key": "y",
+              "value": "0"
+            },
+            {
+              "key": "x",
+              "value": "0"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "BOARD STATUS",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/tictactoe/tictactoeserver/board?key=5vQn",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "tictactoe",
+            "tictactoeserver",
+            "board"
+          ],
+          "query": [
+            {
+              "key": "key",
+              "value": "5vQn"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "RESET/REMOVE GAME",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/tictactoe/tictactoeserver/reset?key=5vQn",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "tictactoe",
+            "tictactoeserver",
+            "reset"
+          ],
+          "query": [
+            {
+              "key": "key",
+              "value": "5vQn"
+            }
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
