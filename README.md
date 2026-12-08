@@ -63,9 +63,3 @@ is running and that `BASE_URL` in `js/config.js` is correct.
 | `board` | `key` | 9 squares, row by row, each followed by `:` (e.g. `X:::O::::`), or `[GAME NOT YET STARTED]` |
 | `move` | `key`, `tile`, `y` (row), `x` (column) | the new board, or `[TAKEN]` |
 | `reset` | `key` | `[EXIT]` (room removed) or `[NO GAME TO RESET]` |
-
-## Rules this project follows
-
-No `alert()` and no `innerHTML` (texts use `textContent`, shapes use `createElementNS`), a room code shown in the game,
-a turn indicator, win / lose / draw / quit / play-again pop-ups, a working scoreboard, a lobby that waits for the
-second player, a how-to-play section on the landing page, hover effects, and a layout that never scrolls.
