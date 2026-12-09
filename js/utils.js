@@ -1,4 +1,4 @@
-import { SVG_NS } from '../config.js';
+import { SVG_NS } from './config.js';
 
 /** Wait for a number of milliseconds (use with await). */
 export const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
