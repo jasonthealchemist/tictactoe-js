@@ -3,21 +3,6 @@
 Two-player, browser-based Tic-Tac-Toe with a retro pixel-art CRT look. It talks to the provided
 `TicTacToeServer` WAR running on Payara. No libraries, no frameworks, no `alert()`, no `innerHTML`.
 
-## Coding style (follows the "Sample Base Code for Vanilla JS")
-
-Every UI piece is a class that extends `Component` and is built in the same three steps:
-
-```js
-class SomeComponent extends Component {
-  initializeElements() { /* Step 1: create the elements and variables  */ }
-  setAttributes()      { /* Step 2: set ids, classes, texts, listeners */ }
-  appendElements()     { /* Step 3: put the elements together          */ }
-}
-new SomeComponent().render('app');   // render(target) adds it to the page
-```
-
-`index.html` only contains `<div id="app"></div>`; the whole interface is created by JavaScript.
-
 ## Project structure
 
 ```
