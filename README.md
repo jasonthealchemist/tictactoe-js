@@ -1,4 +1,4 @@
-# Tic-Tac-Toe – Retro (vanilla HTML + CSS + JavaScript)
+# Tic-Tac-Toe – HTML, CSS AND JAVASCRIPT
 
 Two-player, browser-based Tic-Tac-Toe with a retro pixel-art look. It works to the provided
 `TicTacToeServer` WAR running on Payara.
