@@ -1,6 +1,13 @@
-'use strict';
-class Toast extends Component {
-  initializeElements() { this.container = document.createElement('p'); this.timer = null; }
+import { Component } from './Component.js';
+import { CONFIG } from '../config.js';
+
+export class Toast extends Component {
+
+  initializeElements() {
+    this.container = document.createElement('p');
+    this.timer = null;
+  }
+
   setAttributes() {
     this.container.id = 'toast';
     this.container.className = 'toast';
@@ -8,11 +15,14 @@ class Toast extends Component {
     this.container.setAttribute('aria-live', 'polite');
     this.container.hidden = true;
   }
+
   show(text, kind = '') {
     this.container.textContent = text;
     this.container.className = `toast ${kind}`.trim();
     this.container.hidden = false;
+
     clearTimeout(this.timer);
     this.timer = setTimeout(() => this.setVisible(false), CONFIG.TOAST_MS);
   }
+
 }

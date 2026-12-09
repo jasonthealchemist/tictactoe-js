@@ -1,24 +1,58 @@
-'use strict';
+import { CELLS, CONFIG, SERVER } from '../config.js';
 
-class GameRules {
-  constructor() { this.winLines = this.buildWinLines(); }
+export class GameRules {
+
+  constructor() {
+    this.winLines = this.buildWinLines();
+  }
+
   buildWinLines() {
-    const size = CONFIG.SIZE, indexes = [...Array(size).keys()], lines = [];
-    indexes.forEach(a => { lines.push(indexes.map(b => a * size + b)); lines.push(indexes.map(b => b * size + a)); });
-    lines.push(indexes.map(b => b * size + b));
-    lines.push(indexes.map(b => b * size + (size - 1 - b)));
+    const size = CONFIG.SIZE;
+    const indexes = [...Array(size).keys()];
+    const lines = [];
+
+    indexes.forEach(a => {
+      lines.push(indexes.map(b => a * size + b));   
+      lines.push(indexes.map(b => b * size + a));   
+    });
+
+    lines.push(indexes.map(b => b * size + b));                 
+    lines.push(indexes.map(b => b * size + (size - 1 - b)));    
+
     return lines;
   }
-  emptyBoard() { return Array(CELLS).fill(''); }
-  countMark(board, mark) { return board.filter(cell => cell === mark).length; }
-  nextMark(board) {                                // X moves when both marks have been played the same number of times
-    return this.countMark(board, SERVER.FIRST) <= this.countMark(board, SERVER.SECOND) ? SERVER.FIRST : SERVER.SECOND;
+
+  emptyBoard() {
+    return Array(CELLS).fill('');
   }
-  evaluate(board) {                                // null (keep playing) | { winner, line } | { winner: null } for a draw
+
+  countMark(board, mark) {
+    return board.filter(cell => cell === mark).length;
+  }
+
+  nextMark(board) {
+    const firstCount = this.countMark(board, SERVER.FIRST);
+    const secondCount = this.countMark(board, SERVER.SECOND);
+
+    return firstCount <= secondCount ? SERVER.FIRST : SERVER.SECOND;
+  }
+
+  evaluate(board) {
     for (const mark of [SERVER.FIRST, SERVER.SECOND]) {
-      const line = this.winLines.find(candidate => candidate.every(index => board[index] === mark));
-      if (line) return { winner: mark, line };
+      const line = this.winLines.find(candidate =>
+        candidate.every(index => board[index] === mark)
+      );
+
+      if (line) {
+        return { winner: mark, line };
+      }
     }
-    return board.every(Boolean) ? { winner: null, line: null } : null;
+
+    if (board.every(Boolean)) {
+      return { winner: null, line: null };
+    }
+
+    return null;
   }
+
 }

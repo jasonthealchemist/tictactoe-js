@@ -1,19 +1,56 @@
-'use strict';
+import { CELLS, CONFIG, ENDPOINT, SERVER } from '../config.js';
 
-class ApiClient {
-  constructor(baseUrl = CONFIG.BASE_URL) { this.baseUrl = baseUrl; }
-  async call(endpoint, params) {
-    const response = await fetch(`${this.baseUrl}/${endpoint}?${new URLSearchParams(params)}`, { cache: 'no-store' });
-    return (await response.text()).trim();
+export class ApiClient {
+
+  constructor(baseUrl = CONFIG.BASE_URL) {
+    this.baseUrl = baseUrl;
   }
-  static parseBoard(text) {                       // "X:::O::::" -> ['X','','','O',...]; messages like "[...]" mean "no board"
-    if (!text || text.startsWith('[')) return null;
+
+  async call(endpoint, params) {
+    const query = new URLSearchParams(params);
+    const url = `${this.baseUrl}/${endpoint}?${query}`;
+
+    const response = await fetch(url, { cache: 'no-store' });
+    const text = await response.text();
+
+    return text.trim();
+  }
+
+  static parseBoard(text) {
+    if (!text || text.startsWith('[')) {
+      return null;
+    }
+
     const cells = text.split(SERVER.CELL_SEPARATOR).slice(0, CELLS);
+
     return cells.length === CELLS ? cells : null;
   }
-  createGame(key) { return this.call(ENDPOINT.CREATE, { key }); }                       // 'X' = you made it, 'O' = you joined, or a "[...]" message
-  async isStarted(key) { return (await this.call(ENDPOINT.CHECK, { key })) === SERVER.TRUE; }
-  async getBoard(key) { return ApiClient.parseBoard(await this.call(ENDPOINT.BOARD, { key })); }   // null when the game is missing or not started
-  async move(key, tile, row, column) { return ApiClient.parseBoard(await this.call(ENDPOINT.MOVE, { key, tile, y: row, x: column })); }
-  reset(key) { return this.call(ENDPOINT.RESET, { key }); }                              // removes the game
+
+  createGame(key) {
+    return this.call(ENDPOINT.CREATE, { key });
+  }
+
+  async isStarted(key) {
+    const answer = await this.call(ENDPOINT.CHECK, { key });
+
+    return answer === SERVER.TRUE;
+  }
+
+  async getBoard(key) {
+    const answer = await this.call(ENDPOINT.BOARD, { key });
+
+    return ApiClient.parseBoard(answer);
+  }
+
+  /** The new board, or null when the square is taken. */
+  async move(key, tile, row, column) {
+    const answer = await this.call(ENDPOINT.MOVE, { key, tile, y: row, x: column });
+
+    return ApiClient.parseBoard(answer);
+  }
+
+  reset(key) {
+    return this.call(ENDPOINT.RESET, { key });
+  }
+
 }

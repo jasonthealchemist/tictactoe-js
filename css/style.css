@@ -21,6 +21,10 @@
     box-sizing: inherit;
 }
 
+#app {
+    display: contents;
+}
+
 html,
 body {
     margin: 0;
