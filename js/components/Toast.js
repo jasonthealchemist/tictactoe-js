@@ -1,5 +1,4 @@
 'use strict';
-/* Toast – a short message at the bottom of the screen (invalid move, "wait for your turn", errors) */
 class Toast extends Component {
   initializeElements() { this.container = document.createElement('p'); this.timer = null; }
   setAttributes() {

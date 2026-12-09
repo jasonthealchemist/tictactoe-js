@@ -1,5 +1,5 @@
 'use strict';
-/* GameSession – only the state of the current game (no DOM, no server calls) */
+
 class GameSession {
   constructor() { this.token = 0; this.clear(); }
   clear() {

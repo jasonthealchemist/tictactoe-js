@@ -1,6 +1,5 @@
 'use strict';
-/* PixelSprites – draws the pixel X and O once as <symbol>s; the board then reuses them with <use>.
-   Each sprite is generated from a simple shape: fill -> dark outline -> light and shade. */
+
 class PixelSprites extends Component {
   initializeElements() {
     this.container = svgElement('svg');

@@ -1,5 +1,5 @@
 'use strict';
-/* GameRules – the server does not check turns or wins, so the browser does (pure functions, no DOM) */
+
 class GameRules {
   constructor() { this.winLines = this.buildWinLines(); }
   buildWinLines() {

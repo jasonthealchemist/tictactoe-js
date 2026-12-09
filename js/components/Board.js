@@ -1,5 +1,5 @@
 'use strict';
-/* Board – the 3 x 3 grid with its decorative frame. options: { sprites } (a PixelSprites instance) */
+
 class Board extends Component {
   initializeElements() {
     this.container = document.createElement('div');

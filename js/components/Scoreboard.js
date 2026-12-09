@@ -1,5 +1,4 @@
 'use strict';
-/* Scoreboard – YOU / DRAWS / OPPONENT (spectators see PLAYER 1 / PLAYER 2 without scores) */
 class Scoreboard extends Component {
   initializeElements() {
     this.container = document.createElement('div');

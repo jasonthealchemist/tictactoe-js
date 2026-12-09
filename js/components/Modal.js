@@ -1,5 +1,4 @@
 'use strict';
-/* Modal – one reusable pop-up (lobby, result, quit, ...). options: { id, title, text, withCode, buttons: [{ id, label, variant }] } */
 class Modal extends Component {
   initializeElements() {
     this.container = document.createElement('div');

@@ -1,5 +1,4 @@
 'use strict';
-/* LandingScreen – how to play, plus create / join / watch */
 class LandingScreen extends Component {
   initializeElements() {
     this.container = document.createElement('section');

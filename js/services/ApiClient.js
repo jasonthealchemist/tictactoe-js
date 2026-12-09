@@ -1,5 +1,5 @@
 'use strict';
-/* ApiClient – the only class that talks to the servlets */
+
 class ApiClient {
   constructor(baseUrl = CONFIG.BASE_URL) { this.baseUrl = baseUrl; }
   async call(endpoint, params) {

@@ -31,7 +31,6 @@ class GameController {
   }
   generateRoomCode() { return crypto.randomUUID().replace(/-/g, '').slice(0, CONFIG.ROOM_CODE_LENGTH).toUpperCase(); }   // a slice of a UUID: unique, but short enough to share
 
-  /* ----- landing actions ----- */
   async createRoom() {
     const { app, api } = this;
     app.landing.setMessage('');
@@ -60,7 +59,6 @@ class GameController {
     try { await navigator.clipboard.writeText(this.session.baseKey); this.app.notify('Room code copied', 'ok'); } catch { this.app.notify('Select the code and copy it'); }
   }
 
-  /* ----- polling: one loop per session, a different job in each phase ----- */
   beginSession(role, code, mark, phase) {
     this.session.begin({ role, code, mark, phase, board: this.rules.emptyBoard() });
     this.runLoop(this.session.token);
@@ -87,7 +85,6 @@ class GameController {
     }
   }
 
-  /* ----- rounds ----- */
   enterGame() {
     const { app, session } = this;
     session.phase = PHASE.PLAYING;
@@ -144,7 +141,6 @@ class GameController {
     app.openModal('result');
   }
 
-  /* ----- player actions ----- */
   async handleCellClick(index) {
     const { app, api, session, rules } = this;
     if (session.phase !== PHASE.PLAYING) return;

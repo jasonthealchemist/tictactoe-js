@@ -1,5 +1,4 @@
 'use strict';
-/* GameScreen – room code, quit button, scoreboard, board and the turn indicator. options: { board, scoreboard } */
 class GameScreen extends Component {
   initializeElements() {
     this.container = document.createElement('section');
