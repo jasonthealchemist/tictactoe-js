@@ -1,0 +1,60 @@
+'use strict';
+/* LandingScreen – how to play, plus create / join / watch */
+class LandingScreen extends Component {
+  initializeElements() {
+    this.container = document.createElement('section');
+    this.subtitle = document.createElement('h2');
+    this.steps = document.createElement('ol');
+    this.stepItems = HOW_TO_PLAY.map(() => document.createElement('li'));
+    this.createButton = document.createElement('button');
+    this.joinRow = document.createElement('div');
+    this.codeInput = document.createElement('input');
+    this.joinButton = document.createElement('button');
+    this.watchButton = document.createElement('button');
+    this.message = document.createElement('p');
+  }
+  setAttributes() {
+    this.container.id = 'view-landing';
+    this.container.className = 'view landing';
+    this.subtitle.className = 'sub';
+    this.subtitle.textContent = 'HOW TO PLAY';
+    this.steps.className = 'howto';
+    this.stepItems.forEach((item, index) => HOW_TO_PLAY[index].forEach(([text, bold]) => {
+      if (!bold) return item.append(text);
+      const strong = document.createElement('b');
+      strong.textContent = text;
+      item.append(strong);
+    }));
+    this.createButton.id = 'btn-create';
+    this.createButton.className = 'btn';
+    this.createButton.textContent = 'CREATE ROOM';
+    this.joinRow.className = 'join';
+    this.codeInput.id = 'join-key';
+    this.codeInput.maxLength = CONFIG.ROOM_CODE_LENGTH;
+    this.codeInput.placeholder = 'CODE';
+    this.codeInput.autocomplete = 'off';
+    this.codeInput.setAttribute('aria-label', 'Room code');
+    this.joinButton.id = 'btn-join';
+    this.joinButton.className = 'btn alt';
+    this.joinButton.textContent = 'JOIN';
+    this.watchButton.id = 'btn-watch';
+    this.watchButton.className = 'btn alt';
+    this.watchButton.textContent = 'WATCH';
+    this.message.id = 'landing-msg';
+    this.message.className = 'msg';
+    this.message.setAttribute('role', 'alert');
+  }
+  appendElements() {
+    this.steps.append(...this.stepItems);
+    this.joinRow.append(this.codeInput, this.joinButton, this.watchButton);
+    this.container.append(this.subtitle, this.steps, this.createButton, this.joinRow, this.message);
+  }
+  onCreate(handler) { this.createButton.addEventListener('click', handler); }
+  onJoin(handler) {
+    this.joinButton.addEventListener('click', handler);
+    this.codeInput.addEventListener('keydown', event => { if (event.key === 'Enter') handler(); });
+  }
+  onWatch(handler) { this.watchButton.addEventListener('click', handler); }
+  getCode() { return this.codeInput.value.trim().toUpperCase(); }
+  setMessage(text) { this.message.textContent = text; }
+}

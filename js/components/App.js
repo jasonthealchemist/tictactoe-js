@@ -1,5 +1,6 @@
 'use strict';
-
+/* App – the retro CRT screen. It builds every component, renders them and exposes simple helpers
+   (showView, openModal, notify) so the game logic never touches HTML details. */
 const MODAL_DEFINITIONS = {
   lobby:   { id: 'm-lobby', title: 'LOBBY', text: 'Waiting for another player to join…', withCode: true,
              buttons: [{ id: 'btn-lobby-copy', label: 'COPY CODE', variant: 'alt' }, { id: 'btn-lobby-cancel', label: 'CANCEL' }] },
