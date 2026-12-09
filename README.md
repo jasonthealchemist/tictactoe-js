@@ -1,4 +1,4 @@
-# Tic-Tac-Toe – Retro (vanilla HTML + CSS + JavaScript)
+# Tic-Tac-Toe – HTML, CSS AND JAVASCRIPT
 
 Two-player, browser-based Tic-Tac-Toe with a retro pixel-art look. It works to the provided
 `TicTacToeServer` WAR running on Payara.
@@ -6,7 +6,7 @@ Two-player, browser-based Tic-Tac-Toe with a retro pixel-art look. It works to t
 ## Project structure
 
 ```
-tictactoe-retro/
+tictactoe-js/
 ├── index.html                    Empty page shell + script tags (loaded in this order)
 ├── css/
 │   ├── style.css                 All styles (base, components, board, modals)
@@ -30,7 +30,7 @@ tictactoe-retro/
 │   │   ├── GameSession.js        State of the current game (room, marks, scores, phase)
 │   │   └── GameController.js     The game flow: lobby, polling, moves, rematch, quit
 │   └── main.js                   Creates the objects and starts the game
-├── server/tictactoe.war          The provided backend (unchanged, named so the context root is /tictactoe)
+├── server/TicTacToeServer.war          The provided backend (unchanged, named so the context root is /tictactoe)
 ├── postman/                      The Postman collection for the five endpoints
 ```
 
