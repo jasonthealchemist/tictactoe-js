@@ -31,8 +31,6 @@ tictactoe-js/
 │   │   ├── GameSession.js        State of the current game (room, marks, scores, phase)
 │   │   └── GameController.js     The game flow: lobby, polling, moves, rematch, quit
 │   └── main.js                   Creates the objects and starts the game
-├── server/TicTacToeServer.war          The provided backend (unchanged, named so the context root is /tictactoe)
-├── postman/                      The Postman collection for the five endpoints
 ```
 
 ## How to run
