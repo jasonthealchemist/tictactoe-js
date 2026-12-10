@@ -6,11 +6,12 @@ export class ApiClient {
     this.baseUrl = baseUrl;
   }
 
-  async call(endpoint, params) {
-    const query = new URLSearchParams(params);
-    const url = `${this.baseUrl}/${endpoint}?${query}`;
+  buildUrl(endpoint, params) {
+    return `${this.baseUrl}/${endpoint}?${new URLSearchParams(params)}`;
+  }
 
-    const response = await fetch(url, { cache: 'no-store' });
+  async call(endpoint, params) {
+    const response = await fetch(this.buildUrl(endpoint, params), { cache: 'no-store' });
     const text = await response.text();
 
     return text.trim();
@@ -51,6 +52,34 @@ export class ApiClient {
 
   reset(key) {
     return this.call(ENDPOINT.RESET, { key });
+  }
+
+  // ---------- Presence ----------
+  // The server has no "who is online" feature, so a player who goes away
+  // leaves a marker room behind: createGame twice makes a room with two
+  // players, which is exactly what `check` reports as true.
+
+  /** Fire-and-forget calls that still go out while the page is closing. */
+  sendWhileLeaving(endpoint, params) {
+    try {
+      fetch(this.buildUrl(endpoint, params), { cache: 'no-store', keepalive: true })
+        .catch(() => {});
+    } catch {
+      // The browser refused the request: nothing more can be done while leaving.
+    }
+  }
+
+  raiseFlag(key) {
+    this.sendWhileLeaving(ENDPOINT.CREATE, { key });
+    this.sendWhileLeaving(ENDPOINT.CREATE, { key });
+  }
+
+  isFlagRaised(key) {
+    return this.isStarted(key);
+  }
+
+  lowerFlag(key) {
+    return this.reset(key);
   }
 
 }
