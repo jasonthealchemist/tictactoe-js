@@ -509,7 +509,7 @@ export class GameController {
     left.setTitle(spectator ? 'GAME ENDED' : 'OPPONENT LEFT');
     left.setText(spectator
       ? 'The players did not reconnect in time.'
-      : 'Your opponent did not reconnect within 5 minutes, so the game has ended.');
+      : 'Your opponent did not reconnect within 2 minutes, so the game has ended.');
     app.openModal(MODAL.LEFT);
 
     await Promise.allSettled(keys.map(key => api.reset(key)));
