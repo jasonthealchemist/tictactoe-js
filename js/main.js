@@ -1,6 +1,4 @@
-/* ==========================================================
-   main.js – creates the objects and starts the game
-   ========================================================== */
+
 
 import { App } from './components/App.js';
 import { Background } from './components/Background.js';

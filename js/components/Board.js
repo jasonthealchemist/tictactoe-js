@@ -52,7 +52,6 @@ export class Board extends Component {
     });
   }
 
-  // ---------- Events ----------
 
   onCellClick(handler) {
     this.clickHandler = handler;

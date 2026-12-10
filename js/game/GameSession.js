@@ -9,7 +9,6 @@ export class GameSession {
     this.clear();
   }
 
-  // ---------- Initialization ----------
 
   clear() {
     Object.assign(this, {
@@ -30,9 +29,8 @@ export class GameSession {
     });
   }
 
-  // ---------- Session management ----------
 
-  /** A new room starts: the token changes so older polling loops stop. */
+
   begin({ role, seat = null, code, key = code, round = 1, mark, phase, board }) {
     this.token++;
 
@@ -71,9 +69,8 @@ export class GameSession {
     this.awaySince = null;
   }
 
-  // ---------- Saving and restoring ----------
 
-  /** Everything needed to bring this game back after a reload. */
+
   snapshot() {
     return {
       id: this.id,
@@ -89,7 +86,7 @@ export class GameSession {
     };
   }
 
-  /** Loads a saved game. A new token stops any older polling loop. */
+
   restore(saved) {
     this.token++;
 
@@ -125,7 +122,7 @@ export class GameSession {
     return `${this.baseKey}-${round}`;
   }
 
-  /** The "this player's tab is gone" room of a seat. */
+
   awayKey(seat) {
     return `${this.baseKey}-${AWAY_MARKER}-${seat}`;
   }

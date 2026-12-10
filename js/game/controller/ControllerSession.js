@@ -46,7 +46,6 @@ export class ControllerSession {
     }
   }
 
-  /** Waiting in the lobby: has the second player arrived? */
   async tickLobby(token) {
     const { session, api } = this;
     const started = await api.isStarted(session.key);
@@ -56,7 +55,6 @@ export class ControllerSession {
     }
   }
 
-  /** Playing or looking at the result: fetch the board and draw new marks. */
   async tickGame(token) {
     const { session, api } = this;
     const key = session.key;
@@ -80,7 +78,6 @@ export class ControllerSession {
     }
   }
 
-  /** Spectators move on by themselves when the players start a new round. */
   async followRematch(token) {
     const { app, session, api } = this;
     const nextKey = session.roundKey(session.round + 1);
@@ -92,7 +89,6 @@ export class ControllerSession {
     }
   }
 
-  /** Waiting for a rematch: has the opponent pressed "Play again" too? */
   async tickRematch(token) {
     const { session, api } = this;
     const nextKey = session.roundKey(session.round + 1);
@@ -114,9 +110,5 @@ export class ControllerSession {
       await this.checkPresence(token);
     }
   }
-
-  // ==========================================================
-  // PRESENCE (pause the game while a player's tab is gone)
-  // ==========================================================
 
 }

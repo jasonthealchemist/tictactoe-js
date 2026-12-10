@@ -12,14 +12,6 @@ export class ControllerPersistence {
     ];
   }
 
-  // ==========================================================
-  // ROUNDS
-  // ==========================================================
-
-  // ==========================================================
-  // SAVING AND RESTORING (a reload or a closed tab must not reset the game)
-  // ==========================================================
-
   persist() {
     this.store.save(this.session.snapshot());
   }
@@ -34,7 +26,6 @@ export class ControllerPersistence {
     }
   }
 
-  /** The tab was closed: list the games that can still be rejoined. */
   async refreshResumeOffers() {
     const { app, api, store } = this;
 
@@ -96,7 +87,6 @@ export class ControllerPersistence {
     }
   }
 
-  /** Brings back a saved game. Returns false when the game no longer exists on the server. */
   async resume(saved) {
     const { app, api, session } = this;
 
@@ -137,7 +127,6 @@ export class ControllerPersistence {
     this.applyBoard(board);
 
     if (wasPlaying) {
-      // applyBoard already showed the turn, or finished the game and counted it once.
       return;
     }
 
@@ -149,7 +138,6 @@ export class ControllerPersistence {
       return;
     }
 
-    // The game was already over: its result is in the saved scores, so it is not counted again.
     app.board.lock(true);
 
     if (result.line) {
@@ -164,9 +152,5 @@ export class ControllerPersistence {
       this.openResult(result.winner);
     }
   }
-
-  // ==========================================================
-  // ROUNDS
-  // ==========================================================
 
 }

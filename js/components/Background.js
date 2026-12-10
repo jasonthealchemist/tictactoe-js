@@ -2,7 +2,7 @@ import { Component } from './Component.js';
 import { BACKGROUND } from '../config.js';
 import { svgElement } from '../utils.js';
 
-/** The animated arcade scene behind the game: stars, invaders, UFO, rockets. */
+
 export class Background extends Component {
 
   initializeElements() {
@@ -36,7 +36,6 @@ export class Background extends Component {
     );
   }
 
-  // ---------- Builders ----------
 
   layer(className) {
     const element = document.createElement('div');
@@ -46,7 +45,7 @@ export class Background extends Component {
     return element;
   }
 
-  /** A pixel sprite drawn with SVG rectangles, coloured by the CSS `color`. */
+
   sprite(name) {
     const { rows, pixel } = BACKGROUND.sprites[name];
     const svg = svgElement('svg', {

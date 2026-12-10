@@ -1,8 +1,6 @@
 import { VIEW } from '../../config.js';
 
 export class ControllerStartup {
-  // START-UP
-  // ==========================================================
 
   async start() {
     this.bindEvents();
@@ -53,7 +51,6 @@ export class ControllerStartup {
     modals.pause.onClick('btn-pause-quit', () => this.askQuit());
   }
 
-  /** Closing, reloading or returning to the tab tells the opponent. */
   bindLifecycleEvents() {
     window.addEventListener('pagehide', () => this.handlePageHide());
 
@@ -64,11 +61,6 @@ export class ControllerStartup {
     });
   }
 
-  // ==========================================================
-  // HELPERS
-  // ==========================================================
-
-  /** Runs an action and shows a friendly message if the server is unreachable. */
   async safely(action) {
     try {
       await action();

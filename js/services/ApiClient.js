@@ -43,7 +43,7 @@ export class ApiClient {
     return ApiClient.parseBoard(answer);
   }
 
-  /** The new board, or null when the square is taken. */
+
   async move(key, tile, row, column) {
     const answer = await this.call(ENDPOINT.MOVE, { key, tile, y: row, x: column });
 
@@ -54,18 +54,13 @@ export class ApiClient {
     return this.call(ENDPOINT.RESET, { key });
   }
 
-  // ---------- Presence ----------
-  // The server has no "who is online" feature, so a player who goes away
-  // leaves a marker room behind: createGame twice makes a room with two
-  // players, which is exactly what `check` reports as true.
 
-  /** Fire-and-forget calls that still go out while the page is closing. */
+
   sendWhileLeaving(endpoint, params) {
     try {
       fetch(this.buildUrl(endpoint, params), { cache: 'no-store', keepalive: true })
         .catch(() => {});
     } catch {
-      // The browser refused the request: nothing more can be done while leaving.
     }
   }
 

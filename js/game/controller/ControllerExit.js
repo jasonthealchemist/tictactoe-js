@@ -13,7 +13,6 @@ export class ControllerExit {
     app.openModal(MODAL.QUIT);
   }
 
-  /** Go back to whatever was on screen before the quit question. */
   cancelQuit() {
     const { app, session } = this;
 
@@ -47,7 +46,6 @@ export class ControllerExit {
     );
   }
 
-  /** Show the reason and the match score before the players return home. */
   showFinalScore(title, reason) {
     const { app, session } = this;
     const left = app.modals.left;
@@ -66,7 +64,6 @@ export class ControllerExit {
     app.openModal(MODAL.LEFT);
   }
 
-  /** Players see the final tally after confirming that they want to quit. */
   async confirmQuit() {
     const { api, session } = this;
     const livePhases = [PHASE.PLAYING, PHASE.OVER, PHASE.REMATCH];
@@ -86,7 +83,6 @@ export class ControllerExit {
     await Promise.allSettled(keys.map(key => api.reset(key)));
   }
 
-  /** Players remove their rooms from the server; spectators just leave. */
   async goHome() {
     const { app, api, session } = this;
     const keys = session.isSpectator ? [] : this.roomKeys();

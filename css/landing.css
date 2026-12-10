@@ -1,6 +1,4 @@
-/* ========================================
-   10. LANDING SCREEN
-======================================== */
+
 
 .landing {
     align-items: center;
@@ -39,8 +37,6 @@
     font-weight: 400;
 }
 
-/* Saved games that can be rejoined after the tab was closed */
-
 .resume {
     display: flex;
     flex-direction: column;
@@ -63,10 +59,6 @@
     justify-content: center;
     gap: 2cqw;
 }
-
-/* ========================================
-   11. INPUT FIELDS
-======================================== */
 
 .join {
     display: flex;
@@ -93,5 +85,3 @@ input:focus {
     border-color: var(--yellow);
     outline: none;
 }
-
-/* ========================================

@@ -6,7 +6,6 @@ export class ControllerPresence {
     return !this.session.isSpectator && Boolean(this.session.seat);
   }
 
-  /** The tab is closing or reloading: leave a marker room so the opponent knows. */
   handlePageHide() {
     const { session, store, api } = this;
     const live = [PHASE.LOBBY, PHASE.PLAYING, PHASE.OVER, PHASE.REMATCH];
@@ -24,10 +23,6 @@ export class ControllerPresence {
     api.raiseFlag(session.awayKey(session.seat));
   }
 
-  /**
-   * This tab is back: remove our own marker room. It is removed again a bit
-   * later in case the "leaving" request of the old page reached the server late.
-   */
   announceBack() {
     const { session, api } = this;
 
@@ -53,7 +48,6 @@ export class ControllerPresence {
     [1500, 4000].forEach(delay => setTimeout(lower, delay));
   }
 
-  /** Players watch the opponent's marker room, spectators watch both. */
   async checkPresence(token) {
     const { session, api } = this;
 
@@ -93,7 +87,6 @@ export class ControllerPresence {
       session.awaySince = Date.now();
     }
 
-    // A reload only takes a moment, so the pause starts after a short grace time.
     const away = Date.now() - session.awaySince;
 
     if (!session.paused && away >= CONFIG.AWAY_GRACE_MS) {
@@ -147,7 +140,6 @@ export class ControllerPresence {
     this.pauseTimer = null;
   }
 
-  /** The other player is back: show whatever was on screen before the pause. */
   resumeFromPause() {
     const { app, session, rules } = this;
 
@@ -175,7 +167,6 @@ export class ControllerPresence {
     app.notify(session.isSpectator ? 'The players are back' : 'Your opponent is back', 'ok');
   }
 
-  /** The reconnect time ran out: the game is over and the rooms are removed. */
   async reconnectExpired() {
     const { api, session } = this;
 
@@ -200,5 +191,4 @@ export class ControllerPresence {
     await Promise.allSettled(keys.map(key => api.reset(key)));
   }
 
-  /** Every room this game left on the server: the rounds and the two marker rooms. */
 }

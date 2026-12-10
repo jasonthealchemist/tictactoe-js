@@ -1,13 +1,4 @@
-/* ==========================================================
-   SessionStore – saves games in the browser so they survive
-   a reload AND a closed tab.
 
-   - Every game is its own localStorage record (it outlives the tab).
-   - sessionStorage remembers which record THIS tab owns, so a reload
-     brings back the right game even when two windows share a browser.
-   - After the tab was closed, the saved game is offered on the landing
-     screen (listResumable) until the reconnect time runs out.
-   ========================================================== */
 
 import { CONFIG, ROLE } from '../config.js';
 
@@ -20,7 +11,6 @@ export class SessionStore {
     this.tab = tab;
   }
 
-  // ---------- Tab ownership ----------
 
   get tabId() {
     try {
@@ -38,11 +28,9 @@ export class SessionStore {
         this.tab.removeItem(CONFIG.TAB_KEY);
       }
     } catch {
-      // Without sessionStorage a reload cannot find its game, but the landing offer still works.
     }
   }
 
-  // ---------- Records ----------
 
   readRecord(id) {
     try {
@@ -59,7 +47,6 @@ export class SessionStore {
     try {
       this.local.setItem(RECORD_PREFIX + id, JSON.stringify(record));
     } catch {
-      // Storage is unavailable or full: the game still works, it just cannot be restored.
     }
   }
 
@@ -67,7 +54,6 @@ export class SessionStore {
     try {
       this.local.removeItem(RECORD_PREFIX + id);
     } catch {
-      // Nothing to remove.
     }
   }
 
@@ -83,22 +69,20 @@ export class SessionStore {
         }
       }
     } catch {
-      // Storage is unavailable.
     }
 
     return ids;
   }
 
-  /** Players must come back within the reconnect time, spectators may take longer. */
+
   maxAge(snapshot) {
     return snapshot.role === ROLE.SPECTATOR
       ? CONFIG.SESSION_MAX_AGE_MS
       : CONFIG.RECONNECT_MS;
   }
 
-  // ---------- Saving ----------
 
-  /** Saves the game and marks this tab as its owner. */
+
   save(snapshot) {
     const now = Date.now();
 
@@ -106,7 +90,7 @@ export class SessionStore {
     this.tabId = snapshot.id;
   }
 
-  /** "I am still here": lastSeen is also the moment the tab went away. */
+
   touch() {
     const id = this.tabId;
     const record = id && this.readRecord(id);
@@ -118,7 +102,7 @@ export class SessionStore {
     }
   }
 
-  /** The page is closing: the game can be offered for reconnecting right away. */
+
   markClosed() {
     const id = this.tabId;
     const record = id && this.readRecord(id);
@@ -130,9 +114,8 @@ export class SessionStore {
     }
   }
 
-  // ---------- Restoring ----------
 
-  /** The game this tab owns (after a reload), or null. */
+
   loadForTab() {
     const id = this.tabId;
 
@@ -152,7 +135,7 @@ export class SessionStore {
     return record.snapshot;
   }
 
-  /** Games whose tab is gone and that can still be rejoined. */
+
   listResumable() {
     const now = Date.now();
     const found = [];
@@ -189,7 +172,7 @@ export class SessionStore {
     ) || null;
   }
 
-  /** This tab takes over a saved game. */
+
   adopt(id) {
     const record = this.readRecord(id);
 
@@ -201,7 +184,7 @@ export class SessionStore {
     return record.snapshot;
   }
 
-  /** Forget this tab's game (quit, game ended). */
+
   clear() {
     const id = this.tabId;
 

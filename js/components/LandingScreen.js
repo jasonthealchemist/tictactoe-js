@@ -69,7 +69,7 @@ export class LandingScreen extends Component {
     this.message.setAttribute('role', 'alert');
   }
 
-  
+
   fillSteps() {
     this.stepItems.forEach((item, index) => {
       HOW_TO_PLAY[index].forEach(([text, bold]) => {
@@ -129,7 +129,7 @@ export class LandingScreen extends Component {
     this.resumeHandler = handler;
   }
 
-  /** Saved games that can be rejoined: [{ id, label }] */
+
   setResumeOffers(offers) {
     const buttons = offers.map(({ id, label }) => {
       const button = document.createElement('button');

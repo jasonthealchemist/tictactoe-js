@@ -59,10 +59,6 @@ export class ControllerGameplay {
       : `Opponent’s turn [${next}]`;
   }
 
-  // ==========================================================
-  // BOARD UPDATES AND RESULTS
-  // ==========================================================
-
   applyBoard(board) {
     const { app, session, rules } = this;
 
@@ -153,10 +149,6 @@ export class ControllerGameplay {
     return `Three ${winner} in a row.`;
   }
 
-  // ==========================================================
-  // PLAYER ACTIONS
-  // ==========================================================
-
   async handleCellClick(index) {
     const { session, rules } = this;
 
@@ -209,7 +201,6 @@ export class ControllerGameplay {
     session.sending = false;
   }
 
-  /** The first player to press becomes X and waits; the second one starts the round. */
   async playAgain() {
     const { app, api, session } = this;
     const nextKey = session.roundKey(session.round + 1);
@@ -227,9 +218,5 @@ export class ControllerGameplay {
       app.notify('Could not start a new round');
     }
   }
-
-  // ==========================================================
-  // QUITTING
-  // ==========================================================
 
 }

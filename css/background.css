@@ -1,6 +1,4 @@
-/* ==========================================================
-   Arcade background (behind the game screen)
-   ========================================================== */
+
 
 .bg {
     position: fixed;
@@ -21,7 +19,7 @@
     inset: 0;
 }
 
-/* ---------- Stars ---------- */
+
 
 .stars-a {
     background-image:
@@ -48,7 +46,7 @@
     animation: bg-drift calc(55s / var(--bg-speed)) linear infinite;
 }
 
-/* ---------- Invaders, UFO, rockets ---------- */
+
 
 .bg-march {
     position: absolute;
@@ -82,13 +80,13 @@
     animation: bg-rise calc(7s / var(--bg-speed)) linear infinite;
 }
 
-/* ---------- Dark corners ---------- */
+
 
 .bg-crt {
     background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.6));
 }
 
-/* ---------- Phones: smaller sprites ---------- */
+
 
 @media (max-width: 700px), (max-height: 520px) {
     .bg {
@@ -100,7 +98,7 @@
     }
 }
 
-/* ---------- Animations ---------- */
+
 
 @keyframes bg-drift    { from { background-position: 0 0; } to { background-position: -440px 0; } }
 @keyframes bg-twinkle  { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }

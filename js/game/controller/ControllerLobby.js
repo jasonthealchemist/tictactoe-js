@@ -1,7 +1,7 @@
 import { CONFIG, MODAL, PHASE, ROLE, SEAT, SERVER } from '../../config.js';
 
 export class ControllerLobby {
-  /** A slice of a UUID: unique, but short enough to share. */
+
   generateRoomCode() {
     return crypto
       .randomUUID()
@@ -18,10 +18,6 @@ export class ControllerLobby {
       this.app.notify('Select the code and copy it');
     }
   }
-
-  // ==========================================================
-  // LANDING ACTIONS (create, join, watch)
-  // ==========================================================
 
   async createRoom() {
     const { app, api } = this;
@@ -50,7 +46,6 @@ export class ControllerLobby {
       return;
     }
 
-    // Typing the code of a game we were already in means "reconnect", not "join".
     const saved = this.store.findByCode(code);
 
     if (saved) {
@@ -64,7 +59,6 @@ export class ControllerLobby {
       this.beginSession(ROLE.PLAYER, code, mark, PHASE.PLAYING, SEAT.GUEST);
       this.enterGame();
     } else if (mark === SERVER.FIRST) {
-      // We accidentally created a new room, so remove it again.
       await api.reset(code);
       app.landing.setMessage('Room not found. Check the code or create a room.');
     } else {
@@ -88,7 +82,6 @@ export class ControllerLobby {
       return;
     }
 
-    // Rooms of finished rounds stay on the server, so start at the newest round.
     const round = await this.latestRound(code);
 
     this.beginSession(ROLE.SPECTATOR, code, null, PHASE.PLAYING, null, round);
@@ -104,9 +97,5 @@ export class ControllerLobby {
 
     return round;
   }
-
-  // ==========================================================
-  // POLLING (one loop per session, a different job in each phase)
-  // ==========================================================
 
 }

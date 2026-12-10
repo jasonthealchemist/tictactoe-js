@@ -1,8 +1,6 @@
-/* ==========================================================
-   config.js – every constant of the project lives here
-   ========================================================== */
 
-/* ---------- Application settings ---------- */
+
+
 
 export const CONFIG = {
   BASE_URL: 'http://localhost:8080/TicTacToeServer/tictactoeserver',
@@ -23,7 +21,7 @@ export const CONFIG = {
 
 export const CELLS = CONFIG.SIZE * CONFIG.SIZE;
 
-/* ---------- Server (servlet names and answers) ---------- */
+
 
 export const ENDPOINT = {
   CREATE: 'createGame',
@@ -42,7 +40,7 @@ export const SERVER = {
   CELL_SEPARATOR: ':'
 };
 
-/* ---------- Game state names ---------- */
+
 
 export const PHASE = {
   IDLE: 'idle',
@@ -57,17 +55,16 @@ export const ROLE = {
   SPECTATOR: 'spectator'
 };
 
-/* The room creator is seat A and the player who joins is seat B.
-   Marks swap between rounds, seats never do, so presence is tracked per seat. */
+
 export const SEAT = {
   HOST: 'A',
   GUEST: 'B'
 };
 
-/* A room named "<code>-away-<seat>" exists while that player's tab is gone. */
+
 export const AWAY_MARKER = 'away';
 
-/* ---------- Screens and pop-ups ---------- */
+
 
 export const VIEW = {
   LANDING: 'landing',
@@ -83,7 +80,7 @@ export const MODAL = {
   PAUSE: 'pause'
 };
 
-/* ---------- Pixel sprites ---------- */
+
 
 export const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -116,13 +113,13 @@ export const PALETTE = {
   }
 };
 
-/* ---------- Arcade background ---------- */
+
 
 export const BACKGROUND = {
   speed: 1,
   accent: '#ff3b9a',
 
-  /* Pixel maps: '#' is a filled pixel. The colour comes from the CSS `color`. */
+
   sprites: {
     invader: {
       pixel: 5,
@@ -166,7 +163,7 @@ export const BACKGROUND = {
     }
   },
 
-  /* Rows of marching invaders (top is a share of the screen height) */
+
   marching: [
     { top: '13.75vh', colors: ['#7cff6b', '#7cff6b', '#4de1ff', '#4de1ff', '#ff3b9a'] },
     { top: '21vh', colors: ['#7cff6b', '#7cff6b', '#7cff6b', '#7cff6b', '#7cff6b'] }
@@ -180,9 +177,9 @@ export const BACKGROUND = {
   ]
 };
 
-/* ---------- Texts ---------- */
 
-/* How to play: each line is a list of [text, isBold] pieces */
+
+
 export const HOW_TO_PLAY = [
   [
     ['Press '],
