@@ -17,7 +17,7 @@
     }
 }
 
-@media (orientation: landscape) and (max-height: 700px) {
+@media (max-height: 500px) {
     .screen {
         width: min(96vw, 640px);
         height: calc(
