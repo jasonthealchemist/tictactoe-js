@@ -4,7 +4,7 @@
    (GameRules) and the state (GameSession).
    ========================================================== */
 
-import { CONFIG, MODAL, PHASE, ROLE, SERVER, VIEW } from '../config.js';
+import { CONFIG, MODAL, PHASE, ROLE, SEAT, SERVER, VIEW } from '../config.js';
 import { sleep } from '../utils.js';
 
 export class GameController {
@@ -19,6 +19,7 @@ export class GameController {
 
   async start() {
     this.bindEvents();
+    this.bindLifecycleEvents();
     this.app.showView(VIEW.LANDING);
     await this.restoreSession();
   }
@@ -35,6 +36,7 @@ export class GameController {
     landing.onCreate(() => this.safely(() => this.createRoom()));
     landing.onJoin(() => this.safely(() => this.joinRoom()));
     landing.onWatch(() => this.safely(() => this.watchRoom()));
+    landing.onResume(id => this.safely(() => this.resumeSaved(id)));
   }
 
   bindGameEvents() {
@@ -60,6 +62,19 @@ export class GameController {
     modals.quit.onClick('btn-quit-no', () => this.cancelQuit());
 
     modals.left.onClick('btn-left-home', () => this.goHome());
+
+    modals.pause.onClick('btn-pause-quit', () => this.askQuit());
+  }
+
+  /** Closing, reloading or returning to the tab tells the opponent. */
+  bindLifecycleEvents() {
+    window.addEventListener('pagehide', () => this.handlePageHide());
+
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) {
+        this.announceBack();
+      }
+    });
   }
 
   // ==========================================================
@@ -111,7 +126,7 @@ export class GameController {
       return;
     }
 
-    this.beginSession(ROLE.PLAYER, code, SERVER.FIRST, PHASE.LOBBY);
+    this.beginSession(ROLE.PLAYER, code, SERVER.FIRST, PHASE.LOBBY, SEAT.HOST);
     app.modals.lobby.setCode(code);
     app.openModal(MODAL.LOBBY);
   }
@@ -125,10 +140,18 @@ export class GameController {
       return;
     }
 
+    // Typing the code of a game we were already in means "reconnect", not "join".
+    const saved = this.store.findByCode(code);
+
+    if (saved) {
+      await this.resumeSaved(saved.id);
+      return;
+    }
+
     const mark = await api.createGame(code);
 
     if (mark === SERVER.SECOND) {
-      this.beginSession(ROLE.PLAYER, code, mark, PHASE.PLAYING);
+      this.beginSession(ROLE.PLAYER, code, mark, PHASE.PLAYING, SEAT.GUEST);
       this.enterGame();
     } else if (mark === SERVER.FIRST) {
       // We accidentally created a new room, so remove it again.
@@ -155,18 +178,34 @@ export class GameController {
       return;
     }
 
-    this.beginSession(ROLE.SPECTATOR, code, null, PHASE.PLAYING);
+    // Rooms of finished rounds stay on the server, so start at the newest round.
+    const round = await this.latestRound(code);
+
+    this.beginSession(ROLE.SPECTATOR, code, null, PHASE.PLAYING, null, round);
     this.enterGame();
+  }
+
+  async latestRound(code) {
+    let round = 1;
+
+    while (await this.api.isStarted(`${code}-${round + 1}`)) {
+      round++;
+    }
+
+    return round;
   }
 
   // ==========================================================
   // POLLING (one loop per session, a different job in each phase)
   // ==========================================================
 
-  beginSession(role, code, mark, phase) {
+  beginSession(role, code, mark, phase, seat = null, round = 1) {
     this.session.begin({
       role,
+      seat,
       code,
+      key: round > 1 ? `${code}-${round}` : code,
+      round,
       mark,
       phase,
       board: this.rules.emptyBoard()
@@ -182,6 +221,10 @@ export class GameController {
         await this.tick(token);
       } catch {
         this.app.notify('Cannot reach the server');
+      }
+
+      if (token === this.session.token && this.session.phase !== PHASE.IDLE) {
+        this.store.touch();
       }
 
       await sleep(CONFIG.POLL_MS);
@@ -227,7 +270,9 @@ export class GameController {
 
     this.applyBoard(board);
 
-    if (session.isSpectator && session.phase === PHASE.OVER) {
+    await this.checkPresence(token);
+
+    if (session.isSpectator && session.phase === PHASE.OVER && token === session.token) {
       await this.followRematch(token);
     }
   }
@@ -262,7 +307,223 @@ export class GameController {
       this.opponentLeft();
     } else if (started) {
       this.startRound(nextKey, SERVER.FIRST);
+    } else {
+      await this.checkPresence(token);
     }
+  }
+
+  // ==========================================================
+  // PRESENCE (pause the game while a player's tab is gone)
+  // ==========================================================
+
+  isPlayingRole() {
+    return !this.session.isSpectator && Boolean(this.session.seat);
+  }
+
+  /** The tab is closing or reloading: leave a marker room so the opponent knows. */
+  handlePageHide() {
+    const { session, store, api } = this;
+    const live = [PHASE.LOBBY, PHASE.PLAYING, PHASE.OVER, PHASE.REMATCH];
+
+    if (session.phase === PHASE.IDLE) {
+      return;
+    }
+
+    store.markClosed();
+
+    if (!this.isPlayingRole() || !live.includes(session.phase)) {
+      return;
+    }
+
+    api.raiseFlag(session.awayKey(session.seat));
+  }
+
+  /**
+   * This tab is back: remove our own marker room. It is removed again a bit
+   * later in case the "leaving" request of the old page reached the server late.
+   */
+  announceBack() {
+    const { session, api } = this;
+
+    if (session.phase === PHASE.IDLE) {
+      return;
+    }
+
+    this.store.touch();
+
+    if (!this.isPlayingRole()) {
+      return;
+    }
+
+    const token = session.token;
+    const key = session.awayKey(session.seat);
+    const lower = () => {
+      if (token === session.token) {
+        api.lowerFlag(key).catch(() => {});
+      }
+    };
+
+    lower();
+    [1500, 4000].forEach(delay => setTimeout(lower, delay));
+  }
+
+  /** Players watch the opponent's marker room, spectators watch both. */
+  async checkPresence(token) {
+    const { session, api } = this;
+
+    if (session.phase === PHASE.IDLE) {
+      return;
+    }
+
+    const seats = session.isSpectator
+      ? [SEAT.HOST, SEAT.GUEST]
+      : [session.seat === SEAT.HOST ? SEAT.GUEST : SEAT.HOST];
+
+    const flags = await Promise.all(
+      seats.map(seat => api.isFlagRaised(session.awayKey(seat)))
+    );
+
+    if (token !== session.token) {
+      return;
+    }
+
+    this.updatePresence(flags.some(Boolean));
+  }
+
+  updatePresence(isAway) {
+    const { session } = this;
+
+    if (!isAway) {
+      session.awaySince = null;
+
+      if (session.paused) {
+        this.resumeFromPause();
+      }
+
+      return;
+    }
+
+    if (!session.awaySince) {
+      session.awaySince = Date.now();
+    }
+
+    // A reload only takes a moment, so the pause starts after a short grace time.
+    const away = Date.now() - session.awaySince;
+
+    if (!session.paused && away >= CONFIG.AWAY_GRACE_MS) {
+      this.pauseGame();
+    }
+  }
+
+  pauseGame() {
+    const { app, session } = this;
+    const pause = app.modals.pause;
+    const spectator = session.isSpectator;
+
+    session.paused = true;
+    app.board.lock(true);
+
+    pause.setText(spectator
+      ? 'A player lost connection. Waiting for them to reconnect…'
+      : 'Your opponent lost connection. Waiting for them to reconnect…');
+    pause.setButtonLabel('btn-pause-quit', spectator ? 'STOP WATCHING' : 'QUIT');
+
+    app.game.setTurnLabel('Game paused');
+    app.openModal(MODAL.PAUSE);
+
+    this.renderPauseTimer();
+    clearInterval(this.pauseTimer);
+    this.pauseTimer = setInterval(() => this.renderPauseTimer(), CONFIG.PAUSE_TICK_MS);
+  }
+
+  renderPauseTimer() {
+    const { app, session } = this;
+
+    if (!session.paused || !session.awaySince) {
+      return;
+    }
+
+    const left = CONFIG.RECONNECT_MS - (Date.now() - session.awaySince);
+
+    if (left <= 0) {
+      this.reconnectExpired();
+      return;
+    }
+
+    const seconds = Math.ceil(left / 1000);
+    const clock = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+
+    app.modals.pause.setCode(clock);
+  }
+
+  stopPauseTimer() {
+    clearInterval(this.pauseTimer);
+    this.pauseTimer = null;
+  }
+
+  /** The other player is back: show whatever was on screen before the pause. */
+  resumeFromPause() {
+    const { app, session, rules } = this;
+
+    this.stopPauseTimer();
+    session.paused = false;
+    session.awaySince = null;
+
+    if (session.phase === PHASE.PLAYING) {
+      app.closeModals();
+      app.board.lock(false);
+      this.refreshTurn();
+    } else if (session.phase === PHASE.REMATCH) {
+      app.openModal(MODAL.REMATCH);
+    } else if (session.phase === PHASE.OVER) {
+      const result = rules.evaluate(session.board);
+
+      if (result) {
+        this.setResultLabel(result.winner);
+        this.openResult(result.winner);
+      } else {
+        app.closeModals();
+      }
+    }
+
+    app.notify(session.isSpectator ? 'The players are back' : 'Your opponent is back', 'ok');
+  }
+
+  /** The reconnect time ran out: the game is over and the rooms are removed. */
+  async reconnectExpired() {
+    const { app, api, session } = this;
+
+    if (session.phase === PHASE.IDLE) {
+      return;
+    }
+
+    const spectator = session.isSpectator;
+    const keys = spectator ? [] : this.roomKeys();
+
+    this.stopPauseTimer();
+    session.end();
+    this.store.clear();
+
+    const left = app.modals.left;
+
+    left.setTitle(spectator ? 'GAME ENDED' : 'OPPONENT LEFT');
+    left.setText(spectator
+      ? 'The players did not reconnect in time.'
+      : 'Your opponent did not reconnect within 5 minutes, so the game has ended.');
+    app.openModal(MODAL.LEFT);
+
+    await Promise.allSettled(keys.map(key => api.reset(key)));
+  }
+
+  /** Every room this game left on the server: the rounds and the two marker rooms. */
+  roomKeys() {
+    const { session } = this;
+
+    return [
+      ...session.keys,
+      session.awayKey(SEAT.HOST),
+      session.awayKey(SEAT.GUEST)
+    ];
   }
 
   // ==========================================================
@@ -270,7 +531,7 @@ export class GameController {
   // ==========================================================
 
   // ==========================================================
-  // SAVING AND RESTORING (a reload must not reset the game)
+  // SAVING AND RESTORING (a reload or a closed tab must not reset the game)
   // ==========================================================
 
   persist() {
@@ -278,21 +539,74 @@ export class GameController {
   }
 
   async restoreSession() {
-    const saved = this.store.load();
+    const saved = this.store.loadForTab();
+
+    if (saved) {
+      await this.tryResume(saved);
+    } else {
+      await this.refreshResumeOffers();
+    }
+  }
+
+  /** The tab was closed: list the games that can still be rejoined. */
+  async refreshResumeOffers() {
+    const { app, api, store } = this;
+
+    try {
+      const checked = await Promise.all(store.listResumable().map(async saved => {
+        if (saved.phase === PHASE.LOBBY) {
+          return saved;
+        }
+
+        const board = await api.getBoard(saved.key).catch(() => undefined);
+
+        if (board === null) {
+          store.remove(saved.id);
+          return null;
+        }
+
+        return saved;
+      }));
+
+      app.landing.setResumeOffers(
+        checked.filter(Boolean).map(saved => ({
+          id: saved.id,
+          label: saved.role === ROLE.SPECTATOR
+            ? `KEEP WATCHING ${saved.baseKey}`
+            : `RECONNECT ${saved.baseKey}`
+        }))
+      );
+    } catch {
+      app.landing.setResumeOffers([]);
+    }
+  }
+
+  async resumeSaved(id) {
+    const { app } = this;
+    const saved = this.store.adopt(id);
 
     if (!saved) {
+      app.landing.setMessage('That game is no longer available.');
+      await this.refreshResumeOffers();
       return;
     }
+
+    await this.tryResume(saved);
+  }
+
+  async tryResume(saved) {
+    const { app } = this;
 
     try {
       const resumed = await this.resume(saved);
 
       if (!resumed) {
         this.store.clear();
-        this.app.landing.setMessage('Your previous game has ended.');
+        app.landing.setMessage('Your previous game has ended.');
+        await this.refreshResumeOffers();
       }
     } catch {
-      this.app.landing.setMessage('Cannot reach the server. Reload to continue your game.');
+      app.landing.setMessage('Cannot reach the server. Reload to continue your game.');
     }
   }
 
@@ -302,26 +616,30 @@ export class GameController {
 
     if (saved.phase === PHASE.LOBBY) {
       session.restore(saved);
+      app.landing.setResumeOffers([]);
       app.modals.lobby.setCode(saved.baseKey);
       app.openModal(MODAL.LOBBY);
-      this.runLoop(session.token);
-      return true;
+    } else {
+      const board = await api.getBoard(saved.key);
+
+      if (!board) {
+        return false;
+      }
+
+      session.restore(saved);
+      app.landing.setResumeOffers([]);
+      this.showRestoredBoard(board);
     }
 
-    const board = await api.getBoard(saved.key);
-
-    if (!board) {
-      return false;
-    }
-
-    session.restore(saved);
-    this.showRestoredBoard(board);
+    this.persist();
+    this.announceBack();
     this.runLoop(session.token);
     return true;
   }
 
   showRestoredBoard(board) {
     const { app, session, rules } = this;
+    const wasPlaying = session.phase === PHASE.PLAYING;
 
     app.showView(VIEW.GAME);
     app.closeModals();
@@ -332,9 +650,16 @@ export class GameController {
     session.board = rules.emptyBoard();
     this.applyBoard(board);
 
+    if (wasPlaying) {
+      // applyBoard already showed the turn, or finished the game and counted it once.
+      return;
+    }
+
     const result = rules.evaluate(board);
 
-    if (session.phase === PHASE.PLAYING || !result) {
+    if (!result) {
+      session.phase = PHASE.PLAYING;
+      this.refreshTurn();
       return;
     }
 
@@ -462,7 +787,7 @@ export class GameController {
 
     await sleep(CONFIG.END_DELAY_MS);
 
-    if (token === session.token && session.phase === PHASE.OVER) {
+    if (token === session.token && session.phase === PHASE.OVER && !session.paused) {
       this.openResult(winner);
     }
   }
@@ -480,7 +805,9 @@ export class GameController {
     const spectator = session.isSpectator;
 
     result.setTitle(this.resultTitle(winner));
-    result.setText(this.resultText(winner));
+    result.setText(spectator
+      ? `${this.resultText(winner)} Waiting to see if the players go again…`
+      : this.resultText(winner));
     result.setButtonVisible('btn-again', !spectator);
     result.setButtonLabel('btn-result-quit', spectator ? 'STOP WATCHING' : 'QUIT');
 
@@ -520,6 +847,11 @@ export class GameController {
 
     if (session.isSpectator) {
       app.notify('You are watching this game');
+      return;
+    }
+
+    if (session.paused) {
+      app.notify('Game paused: waiting for your opponent');
       return;
     }
 
@@ -597,7 +929,9 @@ export class GameController {
   cancelQuit() {
     const { app, session } = this;
 
-    if (session.phase === PHASE.OVER) {
+    if (session.paused) {
+      app.openModal(MODAL.PAUSE);
+    } else if (session.phase === PHASE.OVER) {
       app.openModal(MODAL.RESULT);
     } else if (session.phase === PHASE.REMATCH) {
       app.openModal(MODAL.REMATCH);
@@ -614,6 +948,7 @@ export class GameController {
       return;
     }
 
+    this.stopPauseTimer();
     session.end();
     this.store.clear();
 
@@ -630,8 +965,9 @@ export class GameController {
   /** Players remove their rooms from the server; spectators just leave. */
   async goHome() {
     const { app, api, session } = this;
-    const keys = session.isSpectator ? [] : [...session.keys];
+    const keys = session.isSpectator ? [] : this.roomKeys();
 
+    this.stopPauseTimer();
     session.end();
     this.store.clear();
     session.keys = [];
@@ -641,6 +977,7 @@ export class GameController {
     app.board.clear();
 
     await Promise.allSettled(keys.map(key => api.reset(key)));
+    await this.refreshResumeOffers();
   }
 
 }
