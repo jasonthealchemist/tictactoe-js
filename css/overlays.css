@@ -1,0 +1,114 @@
+/* ========================================
+   16. GAME RESULT OVERLAY
+======================================== */
+
+.overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+
+    display: grid;
+    place-items: center;
+
+    padding: 4cqw;
+
+    background: rgba(5, 8, 15, 0.84);
+}
+
+.overlay[hidden] {
+    display: none;
+}
+
+.card {
+    width: 88%;
+    padding: 5cqw 4cqw;
+
+    text-align: center;
+
+    background: var(--navy);
+
+    box-shadow:
+        0 0 0 1cqw var(--orange),
+        0 0 0 1.8cqw #7a3b0a;
+
+    animation: stamp 0.3s steps(4) both;
+}
+
+.card h2 {
+    margin: 0 0 2.5cqw;
+
+    font: 400 clamp(16px, 4.4cqw, 32px) var(--px);
+    color: var(--yellow);
+
+    text-shadow: 0.4cqw 0.4cqw 0 #7a1b0c;
+}
+
+.card p {
+    margin: 0 0 3cqw;
+
+    font-size: clamp(18px, 4cqw, 30px);
+    line-height: 1.1;
+
+    color: #b8c6e6;
+}
+
+.card .code {
+    font: 400 clamp(18px, 5.5cqw, 38px) var(--px);
+    color: var(--yellow);
+
+    letter-spacing: 0.15em;
+}
+
+.actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 2.5cqw;
+}
+
+/* ========================================
+   17. TOAST NOTIFICATIONS
+======================================== */
+
+.toast {
+    position: absolute;
+    left: 50%;
+    bottom: 3cqw;
+    z-index: 6;
+
+    margin: 0;
+    padding: 1.6cqw 3cqw;
+
+    transform: translateX(-50%);
+    white-space: nowrap;
+
+    font: 400 clamp(8px, 2cqw, 12px) var(--px);
+
+    background: #000;
+    color: #ff8a7a;
+
+    box-shadow: 0 0 0 0.6cqw #ff8a7a;
+}
+
+.toast.ok {
+    color: var(--yellow);
+    box-shadow: 0 0 0 0.6cqw var(--yellow);
+}
+
+.toast[hidden] {
+    display: none;
+}
+
+.card p {
+    white-space: pre-line;
+}
+
+.final-score {
+    display: block;
+    margin-top: 0.8em;
+    color: var(--yellow);
+    font: 400 clamp(15px, 3.6cqw, 25px) / 1.5 var(--px);
+    text-shadow: 0.3cqw 0.3cqw 0 #7a1b0c;
+}
+
+/* ========================================

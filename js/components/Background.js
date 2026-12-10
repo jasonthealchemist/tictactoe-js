@@ -2,7 +2,7 @@ import { Component } from './Component.js';
 import { BACKGROUND } from '../config.js';
 import { svgElement } from '../utils.js';
 
-/** The animated arcade scene behind the game: stars, neon floor, sun, invaders, UFO, rockets. */
+/** The animated arcade scene behind the game: stars, invaders, UFO, rockets. */
 export class Background extends Component {
 
   initializeElements() {
@@ -10,14 +10,6 @@ export class Background extends Component {
 
     this.starsNear = this.layer('stars-a');
     this.starsFar = this.layer('stars-b');
-
-    this.floor = this.layer('bg-floor');
-    this.floorTilt = document.createElement('div');
-    this.floorGrid = document.createElement('div');
-    this.floorFade = document.createElement('div');
-
-    this.sun = document.createElement('div');
-    this.sunStripes = [5, 14, 31, 54].map(() => document.createElement('div'));
 
     this.marching = BACKGROUND.marching.map(row => this.buildMarchingRow(row));
     this.ufo = this.buildFlyer('ufo', BACKGROUND.ufo);
@@ -31,27 +23,12 @@ export class Background extends Component {
     this.container.setAttribute('aria-hidden', 'true');
     this.container.style.setProperty('--bg-speed', BACKGROUND.speed);
     this.container.style.setProperty('--bg-accent', BACKGROUND.accent);
-
-    this.floorTilt.className = 'bg-floor-tilt';
-    this.floorGrid.className = 'bg-floor-grid grid-run';
-    this.floorFade.className = 'bg-floor-fade';
-
-    this.sun.className = 'bg-sun sun';
-    this.sunStripes.forEach((stripe, index) => {
-      stripe.className = `bg-sun-stripe s${index}`;
-    });
   }
 
   appendElements() {
-    this.floorTilt.append(this.floorGrid);
-    this.floor.append(this.floorTilt, this.floorFade);
-    this.sun.append(...this.sunStripes);
-
     this.container.append(
       this.starsNear,
       this.starsFar,
-      this.floor,
-      this.sun,
       ...this.marching,
       this.ufo,
       ...this.rockets,

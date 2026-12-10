@@ -1,0 +1,32 @@
+/* ========================================
+   18. ANIMATIONS
+======================================== */
+
+@keyframes flicker {
+    50% {
+        opacity: 0.93;
+    }
+}
+
+@keyframes stamp {
+    from {
+        transform: scale(0);
+    }
+
+    to {
+        transform: scale(1);
+    }
+}
+
+@keyframes blink {
+    50% {
+        background: rgba(255, 201, 40, 0.75);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    .screen::after {
+        animation: none !important;
+    }
+}

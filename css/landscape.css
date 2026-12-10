@@ -1,0 +1,80 @@
+/* ========================================
+   18b. RESPONSIVE (phones, tablets, laptops)
+======================================== */
+
+/* Tall screens (iPad portrait, big monitors): a bigger game screen */
+@media (min-width: 700px) and (min-height: 900px) {
+    .screen {
+        width: min(96vw, 720px);
+        height: min(96dvh, 880px);
+    }
+}
+
+/* Phones and short windows: keep touch controls easy to use */
+@media (max-width: 820px), (max-height: 700px) {
+    .btn,
+    .cell {
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn {
+        min-height: 44px;
+    }
+
+    input {
+        min-height: 44px;
+    }
+}
+
+/* Wide and short screens: keep the original vertical game flow */
+@media (orientation: landscape) and (max-height: 700px) {
+    .screen {
+        width: min(96vw, 640px);
+        height: 98dvh;
+        overflow-x: hidden;
+        overflow-y: auto;
+        border-radius: 6%;
+    }
+
+    .inner {
+        gap: 1.2cqw;
+        padding: 1.6cqw 3cqw;
+    }
+
+    .icon {
+        font-size: clamp(20px, 5.5cqw, 42px);
+    }
+
+    h1 {
+        font-size: clamp(14px, 4.4cqw, 32px);
+    }
+
+    .landing {
+        gap: 1.4cqw;
+    }
+
+    .landing .howto {
+        padding: 1.4cqw 2cqw 1.4cqw 5cqw;
+        font-size: clamp(15px, 3.6cqw, 26px);
+    }
+
+    .join input {
+        width: 30cqw;
+    }
+
+    .card {
+        width: min(88%, 560px);
+        padding: 2.4cqw 3cqw;
+    }
+
+    .card h2 {
+        margin-bottom: 1.2cqw;
+    }
+
+    .card p {
+        margin-bottom: 1.4cqw;
+        font-size: clamp(16px, 3cqw, 24px);
+    }
+}
+

@@ -87,6 +87,19 @@ export class Modal extends Component {
     this.textElement.textContent = text;
   }
 
+  setHighlightedText(text, highlight) {
+    const highlighted = document.createElement('strong');
+
+    highlighted.className = 'final-score';
+    highlighted.textContent = highlight;
+    this.textElement.replaceChildren(
+      document.createTextNode(text),
+      document.createElement('br'),
+      document.createElement('br'),
+      highlighted
+    );
+  }
+
   setCode(text) {
     this.codeElement.textContent = text;
   }

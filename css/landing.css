@@ -1,0 +1,97 @@
+/* ========================================
+   10. LANDING SCREEN
+======================================== */
+
+.landing {
+    align-items: center;
+    justify-content: center;
+    gap: 2.2cqw;
+
+    text-align: center;
+}
+
+.sub {
+    margin: 0;
+
+    font: 400 clamp(12px, 3cqw, 20px) var(--px);
+    color: var(--o-text);
+}
+
+.howto {
+    margin: 0;
+    padding: 2cqw 3cqw 2cqw 7cqw;
+
+    text-align: left;
+    font-size: clamp(20px, 4.6cqw, 34px);
+    line-height: 1.15;
+
+    color: #d6e0f5;
+    border: 0.8cqw solid var(--navy-2);
+    background: rgba(0, 0, 0, 0.25);
+}
+
+.howto li + li {
+    margin-top: 1cqw;
+}
+
+.howto b {
+    color: var(--yellow);
+    font-weight: 400;
+}
+
+/* Saved games that can be rejoined after the tab was closed */
+
+.resume {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.6cqw;
+
+    padding: 2cqw 3cqw;
+
+    border: 0.8cqw dashed var(--yellow);
+    background: rgba(0, 0, 0, 0.25);
+}
+
+.resume[hidden] {
+    display: none;
+}
+
+.resume-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2cqw;
+}
+
+/* ========================================
+   11. INPUT FIELDS
+======================================== */
+
+.join {
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    gap: 2cqw;
+}
+
+input {
+    width: 30cqw;
+    padding: 1.4cqw;
+
+    text-align: center;
+    text-transform: uppercase;
+
+    font: 400 clamp(16px, 3.2cqw, 22px) var(--px);
+
+    color: #fff;
+    background: #000;
+    border: 0.7cqw solid var(--navy-2);
+}
+
+input:focus {
+    border-color: var(--yellow);
+    outline: none;
+}
+
+/* ========================================

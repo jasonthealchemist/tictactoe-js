@@ -1,0 +1,70 @@
+/* ========================================
+   14. GAME HUD
+======================================== */
+
+.hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    font: 400 clamp(10px, 2cqw, 15px) var(--px);
+    color: var(--muted);
+}
+
+.room b {
+    margin-left: 1cqw;
+
+    color: var(--yellow);
+    font-weight: 400;
+}
+
+/* ========================================
+   15. SCOREBOARD
+======================================== */
+
+.scoreboard {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+
+    font: 400 clamp(10px, 2cqw, 15px) var(--px);
+}
+
+.who.mX {
+    color: var(--x);
+}
+
+.who.mO {
+    color: var(--o-text);
+}
+
+.who.right {
+    text-align: right;
+}
+
+.who small {
+    display: block;
+    margin-top: 0.8cqw;
+
+    font: 400 clamp(17px, 3.2cqw, 24px) var(--body);
+    color: var(--muted);
+}
+
+.who b,
+.mid b {
+    color: #fff;
+    font-weight: 400;
+}
+
+.mid {
+    font: 400 clamp(17px, 3.2cqw, 24px) var(--body);
+    color: var(--muted);
+    text-align: center;
+}
+
+.scoreboard.watch small,
+.scoreboard.watch .mid {
+    display: none;
+}
+
+/* ========================================

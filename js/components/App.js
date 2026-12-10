@@ -13,8 +13,8 @@ const MODAL_DEFINITIONS = {
   [MODAL.LOBBY]: {
     id: 'm-lobby',
     title: 'LOBBY',
-    text: 'Waiting for another player to join…',
     withCode: true,
+    text: 'Waiting for another player to join…',
     buttons: [
       { id: 'btn-lobby-copy', label: 'COPY CODE', variant: 'alt' },
       { id: 'btn-lobby-cancel', label: 'CANCEL' }
@@ -77,8 +77,8 @@ export class App extends Component {
 
     this.header = document.createElement('header');
     this.rocket = document.createElement('span');
-    this.title = document.createElement('h1');
     this.ufo = document.createElement('span');
+    this.title = document.createElement('h1');
 
     this.createComponents();
   }

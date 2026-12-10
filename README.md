@@ -9,7 +9,18 @@ Two-player, browser-based Tic-Tac-Toe with a retro pixel-art look. It works to t
 tictactoe-js/
 ├── index.html                    Empty page shell + script tags (loaded in this order)
 ├── css/
-│   ├── style.css                 All styles (base, components, board, modals)
+│   ├── style.css                 CSS entry point
+│   ├── base.css                  Theme, reset and arcade frame
+│   ├── layout.css                Header and shared screen layout
+│   ├── board.css                 Board, cells and turn indicator
+│   ├── landing.css               Landing and reconnect screens
+│   ├── controls.css              Buttons, inputs and messages
+│   ├── game-info.css             HUD and scoreboard
+│   ├── overlays.css              Dialogs and toast notifications
+│   ├── motion.css                Animations and reduced-motion support
+│   ├── responsive.css            Phone and short-screen layouts
+│   ├── landscape.css             Landscape and tablet layouts
+│   └── background.css            Animated arcade backdrop
 ├── js/
 │   ├── config.js                 ALL constants (server address, timings, sizes, texts, sprite colors)
 │   ├── utils.js                  sleep(), svgElement()
@@ -29,7 +40,8 @@ tictactoe-js/
 │   │   └── SessionStore.js       Saves games in the browser (reload + closed-tab reconnect)
 │   ├── game/
 │   │   ├── GameSession.js        State of the current game (room, marks, scores, phase)
-│   │   └── GameController.js     The game flow: lobby, polling, moves, rematch, quit
+│   │   ├── GameController.js     Composes the game flow modules
+│   │   └── controller/           Startup, room actions, presence, persistence, gameplay, exit
 │   └── main.js                   Creates the objects and starts the game
 ```
 

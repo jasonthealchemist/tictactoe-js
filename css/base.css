@@ -1,0 +1,105 @@
+:root {
+    --x: #ff3b30;
+    --o: #2f8cf0;
+    --o-text: #3d9bff;
+    --orange: #f58220;
+    --navy: #0c1a33;
+    --navy-2: #1d3f8a;
+    --yellow: #ffc928;
+    --line: #3a3a3a;
+    --muted: #8fa3c8;
+
+    --px: "Press Start 2P", "Courier New", monospace;
+    --body: "VT323", "Courier New", monospace;
+
+    color-scheme: dark;
+    box-sizing: border-box;
+}
+
+* {
+    box-sizing: inherit;
+}
+
+#app {
+    display: contents;
+}
+
+html,
+body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+}
+
+body {
+    display: grid;
+    place-items: center;
+    padding:
+        env(safe-area-inset-top)
+        env(safe-area-inset-right)
+        env(safe-area-inset-bottom)
+        env(safe-area-inset-left);
+
+    color: #fff;
+    font-family: var(--body);
+
+    background: #05041a;
+}
+
+.screen {
+    container-type: inline-size;
+    position: relative;
+    z-index: 1;
+
+    width: min(96vw, 640px);
+    height: min(96dvh, 780px);
+
+    overflow: hidden;
+    border-radius: 6%;
+
+    background:
+        radial-gradient(
+            circle at 50% 40%,
+            #10234a,
+            var(--navy) 70%
+        );
+
+    box-shadow:
+        0 0 0 6px #05080f,
+        0 2vmin 5vmin rgba(0, 0, 0, 0.7);
+}
+
+.screen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 9;
+
+    pointer-events: none;
+    border-radius: inherit;
+
+    background:
+        repeating-linear-gradient(
+            to bottom,
+            rgba(0, 0, 0, 0.2) 0 1px,
+            transparent 1px 3px
+        ),
+        radial-gradient(
+            ellipse at center,
+            transparent 60%,
+            rgba(0, 0, 0, 0.55)
+        );
+
+    animation: flicker 4s steps(2) infinite;
+}
+
+.inner {
+    display: flex;
+    flex-direction: column;
+    gap: 1.6cqw;
+
+    height: 100%;
+    padding: 3.5cqw 5cqw;
+}
+
+/* ========================================
