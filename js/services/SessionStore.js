@@ -1,5 +1,3 @@
-
-
 import { CONFIG, ROLE } from '../config.js';
 
 const RECORD_PREFIX = `${CONFIG.STORAGE_KEY}.`;
@@ -81,15 +79,12 @@ export class SessionStore {
       : CONFIG.RECONNECT_MS;
   }
 
-
-
   save(snapshot) {
     const now = Date.now();
 
     this.writeRecord(snapshot.id, { savedAt: now, lastSeen: now, snapshot });
     this.tabId = snapshot.id;
   }
-
 
   touch() {
     const id = this.tabId;
@@ -102,7 +97,6 @@ export class SessionStore {
     }
   }
 
-
   markClosed() {
     const id = this.tabId;
     const record = id && this.readRecord(id);
@@ -113,8 +107,6 @@ export class SessionStore {
       this.writeRecord(id, record);
     }
   }
-
-
 
   loadForTab() {
     const id = this.tabId;
@@ -134,7 +126,6 @@ export class SessionStore {
 
     return record.snapshot;
   }
-
 
   listResumable() {
     const now = Date.now();
@@ -172,7 +163,6 @@ export class SessionStore {
     ) || null;
   }
 
-
   adopt(id) {
     const record = this.readRecord(id);
 
@@ -183,7 +173,6 @@ export class SessionStore {
     this.tabId = id;
     return record.snapshot;
   }
-
 
   clear() {
     const id = this.tabId;

@@ -1,7 +1,3 @@
-
-
-
-
 export const CONFIG = {
   BASE_URL: 'http://localhost:8080/TicTacToeServer/tictactoeserver',
   POLL_MS: 800,
@@ -21,8 +17,6 @@ export const CONFIG = {
 
 export const CELLS = CONFIG.SIZE * CONFIG.SIZE;
 
-
-
 export const ENDPOINT = {
   CREATE: 'createGame',
   CHECK: 'check',
@@ -40,8 +34,6 @@ export const SERVER = {
   CELL_SEPARATOR: ':'
 };
 
-
-
 export const PHASE = {
   IDLE: 'idle',
   LOBBY: 'lobby',
@@ -55,16 +47,12 @@ export const ROLE = {
   SPECTATOR: 'spectator'
 };
 
-
 export const SEAT = {
   HOST: 'A',
   GUEST: 'B'
 };
 
-
 export const AWAY_MARKER = 'away';
-
-
 
 export const VIEW = {
   LANDING: 'landing',
@@ -79,8 +67,6 @@ export const MODAL = {
   LEFT: 'left',
   PAUSE: 'pause'
 };
-
-
 
 export const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -113,13 +99,9 @@ export const PALETTE = {
   }
 };
 
-
-
 export const BACKGROUND = {
   speed: 1,
   accent: '#ff3b9a',
-
-
   sprites: {
     invader: {
       pixel: 5,
@@ -163,7 +145,6 @@ export const BACKGROUND = {
     }
   },
 
-
   marching: [
     { top: '13.75vh', colors: ['#7cff6b', '#7cff6b', '#4de1ff', '#4de1ff', '#ff3b9a'] },
     { top: '21vh', colors: ['#7cff6b', '#7cff6b', '#7cff6b', '#7cff6b', '#7cff6b'] }
@@ -176,9 +157,6 @@ export const BACKGROUND = {
     { side: 'right', offset: '8%', bottom: '-380px', color: '#4de1ff', delay: '0s' }
   ]
 };
-
-
-
 
 export const HOW_TO_PLAY = [
   [

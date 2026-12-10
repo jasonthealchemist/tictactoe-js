@@ -1,5 +1,3 @@
-
-
 import { App } from './components/App.js';
 import { Background } from './components/Background.js';
 import { GameController } from './game/GameController.js';
