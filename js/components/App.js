@@ -55,6 +55,16 @@ const MODAL_DEFINITIONS = {
     buttons: [
       { id: 'btn-left-home', label: 'BACK TO HOME' }
     ]
+  },
+
+  [MODAL.PAUSE]: {
+    id: 'm-pause',
+    title: 'GAME PAUSED',
+    text: 'Waiting for your opponent to reconnect…',
+    withCode: true,
+    buttons: [
+      { id: 'btn-pause-quit', label: 'QUIT', variant: 'alt' }
+    ]
   }
 
 };
