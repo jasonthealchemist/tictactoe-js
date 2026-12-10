@@ -25,7 +25,8 @@ tictactoe-js/
 │   │   └── App.js                The CRT screen: builds and renders everything
 │   ├── services/
 │   │   ├── ApiClient.js          The only class that calls the servlets
-│   │   └── GameRules.js          Whose turn, win lines, win / draw (no DOM)
+│   │   ├── GameRules.js          Whose turn, win lines, win / draw (no DOM)
+│   │   └── SessionStore.js       Saves games in the browser (reload + closed-tab reconnect)
 │   ├── game/
 │   │   ├── GameSession.js        State of the current game (room, marks, scores, phase)
 │   │   └── GameController.js     The game flow: lobby, polling, moves, rematch, quit
@@ -59,7 +60,22 @@ is running and that `BASE_URL` in `js/config.js` is correct.
 | Turns and wins | The server does not check turns or wins, so `GameRules` does it in the browser (X moves when X and O counts are equal). |
 | Play again | The server cannot clear a board, so each rematch uses a new room (`CODE-2`, `CODE-3`...). Both players press **Play again**. |
 | Quit | `reset` removes the room. The other player sees "Opponent left" and the game ends. |
-| Spectator | **Watch** only polls the board and never calls `move`. |
+| Spectator | **Watch** only polls the board and never calls `move`. It starts at the newest round and follows the players automatically when they press **Play again**. |
+| Reload | The game is saved on every change. Reloading the tab brings back the board, scores, round and any open pop-up (also for spectators). |
+| Closed tab | The saved game is offered on the home screen as **RECONNECT <code>** (or type the code and press **Join**). The other players see **GAME PAUSED** with a 5:00 countdown. |
+| No reconnect | After 5 minutes the waiting player gets **Opponent left**, and the rooms are removed from the server. |
+
+## Reload, closed tabs and the pause
+
+The provided server has no "who is online" feature, so the page works around it:
+
+- The game is saved in `localStorage`, one record per game. `sessionStorage` remembers which record a tab owns, so a reload
+  restores the right game even when two windows share one browser.
+- When a player's tab closes or reloads (`pagehide`), the page creates a small marker room `<code>-away-<A|B>` with two
+  `createGame` calls (`check` reports `true` for a room with two players). The other players and spectators see it while polling.
+- If the marker stays for about 2.5 seconds (a reload is shorter than that), the board is locked and a pause pop-up counts down
+  `RECONNECT_MS` (5 minutes, `js/config.js`). When the player returns, the marker is removed and the game continues.
+- A crash, a power cut or a lost connection does not send the closing signal, so those are **not** detected as a pause.
 
 ## Servlet reference
 

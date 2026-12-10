@@ -1,15 +1,26 @@
+/* ==========================================================
+   GameController – the game flow.
+   It connects the UI (App), the server (ApiClient), the rules
+   (GameRules) and the state (GameSession).
+   ========================================================== */
+
 import { CONFIG, MODAL, PHASE, ROLE, SERVER, VIEW } from '../config.js';
 import { sleep } from '../utils.js';
 
 export class GameController {
 
-  constructor(app, api, rules, session) {
-    Object.assign(this, { app, api, rules, session });
+  constructor(app, api, rules, session, store) {
+    Object.assign(this, { app, api, rules, session, store });
   }
 
-  start() {
+  // ==========================================================
+  // START-UP
+  // ==========================================================
+
+  async start() {
     this.bindEvents();
     this.app.showView(VIEW.LANDING);
+    await this.restoreSession();
   }
 
   bindEvents() {
@@ -51,6 +62,11 @@ export class GameController {
     modals.left.onClick('btn-left-home', () => this.goHome());
   }
 
+  // ==========================================================
+  // HELPERS
+  // ==========================================================
+
+  /** Runs an action and shows a friendly message if the server is unreachable. */
   async safely(action) {
     try {
       await action();
@@ -60,6 +76,7 @@ export class GameController {
     }
   }
 
+  /** A slice of a UUID: unique, but short enough to share. */
   generateRoomCode() {
     return crypto
       .randomUUID()
@@ -76,6 +93,10 @@ export class GameController {
       this.app.notify('Select the code and copy it');
     }
   }
+
+  // ==========================================================
+  // LANDING ACTIONS (create, join, watch)
+  // ==========================================================
 
   async createRoom() {
     const { app, api } = this;
@@ -110,6 +131,7 @@ export class GameController {
       this.beginSession(ROLE.PLAYER, code, mark, PHASE.PLAYING);
       this.enterGame();
     } else if (mark === SERVER.FIRST) {
+      // We accidentally created a new room, so remove it again.
       await api.reset(code);
       app.landing.setMessage('Room not found. Check the code or create a room.');
     } else {
@@ -137,6 +159,10 @@ export class GameController {
     this.enterGame();
   }
 
+  // ==========================================================
+  // POLLING (one loop per session, a different job in each phase)
+  // ==========================================================
+
   beginSession(role, code, mark, phase) {
     this.session.begin({
       role,
@@ -146,6 +172,7 @@ export class GameController {
       board: this.rules.emptyBoard()
     });
 
+    this.persist();
     this.runLoop(this.session.token);
   }
 
@@ -183,6 +210,7 @@ export class GameController {
     }
   }
 
+  /** Playing or looking at the result: fetch the board and draw new marks. */
   async tickGame(token) {
     const { session, api } = this;
     const key = session.key;
@@ -192,13 +220,31 @@ export class GameController {
       return;
     }
 
-    if (board) {
-      this.applyBoard(board);
-    } else {
+    if (!board) {
       this.opponentLeft();
+      return;
+    }
+
+    this.applyBoard(board);
+
+    if (session.isSpectator && session.phase === PHASE.OVER) {
+      await this.followRematch(token);
     }
   }
 
+  /** Spectators move on by themselves when the players start a new round. */
+  async followRematch(token) {
+    const { app, session, api } = this;
+    const nextKey = session.roundKey(session.round + 1);
+    const started = await api.isStarted(nextKey);
+
+    if (started && token === session.token && session.phase === PHASE.OVER) {
+      this.startRound(nextKey, null);
+      app.notify('A new round started', 'ok');
+    }
+  }
+
+  /** Waiting for a rematch: has the opponent pressed "Play again" too? */
   async tickRematch(token) {
     const { session, api } = this;
     const nextKey = session.roundKey(session.round + 1);
@@ -219,6 +265,99 @@ export class GameController {
     }
   }
 
+  // ==========================================================
+  // ROUNDS
+  // ==========================================================
+
+  // ==========================================================
+  // SAVING AND RESTORING (a reload must not reset the game)
+  // ==========================================================
+
+  persist() {
+    this.store.save(this.session.snapshot());
+  }
+
+  async restoreSession() {
+    const saved = this.store.load();
+
+    if (!saved) {
+      return;
+    }
+
+    try {
+      const resumed = await this.resume(saved);
+
+      if (!resumed) {
+        this.store.clear();
+        this.app.landing.setMessage('Your previous game has ended.');
+      }
+    } catch {
+      this.app.landing.setMessage('Cannot reach the server. Reload to continue your game.');
+    }
+  }
+
+  /** Brings back a saved game. Returns false when the game no longer exists on the server. */
+  async resume(saved) {
+    const { app, api, session } = this;
+
+    if (saved.phase === PHASE.LOBBY) {
+      session.restore(saved);
+      app.modals.lobby.setCode(saved.baseKey);
+      app.openModal(MODAL.LOBBY);
+      this.runLoop(session.token);
+      return true;
+    }
+
+    const board = await api.getBoard(saved.key);
+
+    if (!board) {
+      return false;
+    }
+
+    session.restore(saved);
+    this.showRestoredBoard(board);
+    this.runLoop(session.token);
+    return true;
+  }
+
+  showRestoredBoard(board) {
+    const { app, session, rules } = this;
+
+    app.showView(VIEW.GAME);
+    app.closeModals();
+    app.game.setRoom(session.baseKey);
+    app.board.clear();
+    this.renderScoreboard();
+
+    session.board = rules.emptyBoard();
+    this.applyBoard(board);
+
+    const result = rules.evaluate(board);
+
+    if (session.phase === PHASE.PLAYING || !result) {
+      return;
+    }
+
+    // The game was already over: its result is in the saved scores, so it is not counted again.
+    app.board.lock(true);
+
+    if (result.line) {
+      app.board.highlight(result.line);
+    }
+
+    this.setResultLabel(result.winner);
+
+    if (session.phase === PHASE.REMATCH) {
+      app.openModal(MODAL.REMATCH);
+    } else {
+      this.openResult(result.winner);
+    }
+  }
+
+  // ==========================================================
+  // ROUNDS
+  // ==========================================================
+
   enterGame() {
     const { app, session } = this;
 
@@ -232,6 +371,7 @@ export class GameController {
 
     this.renderScoreboard();
     this.refreshTurn();
+    this.persist();
   }
 
   startRound(key, mark) {
@@ -242,6 +382,7 @@ export class GameController {
 
     this.renderScoreboard();
     this.refreshTurn();
+    this.persist();
   }
 
   renderScoreboard() {
@@ -273,6 +414,10 @@ export class GameController {
       ? `Your turn [${next}]`
       : `Opponent’s turn [${next}]`;
   }
+
+  // ==========================================================
+  // BOARD UPDATES AND RESULTS
+  // ==========================================================
 
   applyBoard(board) {
     const { app, session, rules } = this;
@@ -306,11 +451,9 @@ export class GameController {
     app.board.lock(true);
     session.recordResult(winner);
     this.renderScoreboard();
+    this.persist();
 
-    app.game.setTurnLabel(
-      winner ? `${winner} wins!` : 'It’s a draw',
-      winner ? `m${winner}` : ''
-    );
+    this.setResultLabel(winner);
 
     if (line) {
       app.board.highlight(line);
@@ -322,6 +465,13 @@ export class GameController {
     if (token === session.token && session.phase === PHASE.OVER) {
       this.openResult(winner);
     }
+  }
+
+  setResultLabel(winner) {
+    this.app.game.setTurnLabel(
+      winner ? `${winner} wins!` : 'It’s a draw',
+      winner ? `m${winner}` : ''
+    );
   }
 
   openResult(winner) {
@@ -356,6 +506,10 @@ export class GameController {
 
     return `Three ${winner} in a row.`;
   }
+
+  // ==========================================================
+  // PLAYER ACTIONS
+  // ==========================================================
 
   async handleCellClick(index) {
     const { app, session, rules } = this;
@@ -404,6 +558,7 @@ export class GameController {
     session.sending = false;
   }
 
+  /** The first player to press becomes X and waits; the second one starts the round. */
   async playAgain() {
     const { app, api, session } = this;
     const nextKey = session.roundKey(session.round + 1);
@@ -415,11 +570,16 @@ export class GameController {
       this.startRound(nextKey, mark);
     } else if (mark === SERVER.FIRST) {
       session.phase = PHASE.REMATCH;
+      this.persist();
       app.openModal(MODAL.REMATCH);
     } else {
       app.notify('Could not start a new round');
     }
   }
+
+  // ==========================================================
+  // QUITTING
+  // ==========================================================
 
   askQuit() {
     const { app, session } = this;
@@ -433,6 +593,7 @@ export class GameController {
     app.openModal(MODAL.QUIT);
   }
 
+  /** Go back to whatever was on screen before the quit question. */
   cancelQuit() {
     const { app, session } = this;
 
@@ -454,6 +615,7 @@ export class GameController {
     }
 
     session.end();
+    this.store.clear();
 
     left.setTitle(session.isSpectator ? 'GAME ENDED' : 'OPPONENT LEFT');
     left.setText(
@@ -465,11 +627,13 @@ export class GameController {
     app.openModal(MODAL.LEFT);
   }
 
+  /** Players remove their rooms from the server; spectators just leave. */
   async goHome() {
     const { app, api, session } = this;
     const keys = session.isSpectator ? [] : [...session.keys];
 
     session.end();
+    this.store.clear();
     session.keys = [];
 
     app.showView(VIEW.LANDING);
@@ -478,4 +642,5 @@ export class GameController {
 
     await Promise.allSettled(keys.map(key => api.reset(key)));
   }
+
 }

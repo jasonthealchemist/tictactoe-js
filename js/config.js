@@ -1,3 +1,9 @@
+/* ==========================================================
+   config.js – every constant of the project lives here
+   ========================================================== */
+
+/* ---------- Application settings ---------- */
+
 export const CONFIG = {
   BASE_URL: 'http://localhost:8080/TicTacToeServer/tictactoeserver',
   POLL_MS: 800,
@@ -5,10 +11,19 @@ export const CONFIG = {
   SIZE: 3,
   END_DELAY_MS: 900,
   STAMP_MS: 450,
-  TOAST_MS: 1800
+  TOAST_MS: 1800,
+  STORAGE_KEY: 'tictactoe.session',
+  TAB_KEY: 'tictactoe.tab',
+  SESSION_MAX_AGE_MS: 2 * 60 * 60 * 1000,
+  RECONNECT_MS: 5 * 60 * 1000,
+  AWAY_GRACE_MS: 2500,
+  LIVE_MS: 4000,
+  PAUSE_TICK_MS: 250
 };
 
 export const CELLS = CONFIG.SIZE * CONFIG.SIZE;
+
+/* ---------- Server (servlet names and answers) ---------- */
 
 export const ENDPOINT = {
   CREATE: 'createGame',
@@ -27,6 +42,8 @@ export const SERVER = {
   CELL_SEPARATOR: ':'
 };
 
+/* ---------- Game state names ---------- */
+
 export const PHASE = {
   IDLE: 'idle',
   LOBBY: 'lobby',
@@ -40,6 +57,18 @@ export const ROLE = {
   SPECTATOR: 'spectator'
 };
 
+/* The room creator is seat A and the player who joins is seat B.
+   Marks swap between rounds, seats never do, so presence is tracked per seat. */
+export const SEAT = {
+  HOST: 'A',
+  GUEST: 'B'
+};
+
+/* A room named "<code>-away-<seat>" exists while that player's tab is gone. */
+export const AWAY_MARKER = 'away';
+
+/* ---------- Screens and pop-ups ---------- */
+
 export const VIEW = {
   LANDING: 'landing',
   GAME: 'game'
@@ -50,8 +79,11 @@ export const MODAL = {
   RESULT: 'result',
   REMATCH: 'rematch',
   QUIT: 'quit',
-  LEFT: 'left'
+  LEFT: 'left',
+  PAUSE: 'pause'
 };
+
+/* ---------- Pixel sprites ---------- */
 
 export const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -84,6 +116,9 @@ export const PALETTE = {
   }
 };
 
+/* ---------- Texts ---------- */
+
+/* How to play: each line is a list of [text, isBold] pieces */
 export const HOW_TO_PLAY = [
   [
     ['Press '],
