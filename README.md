@@ -9,7 +9,6 @@ Two-player, browser-based Tic-Tac-Toe with a retro pixel-art look. It works to t
 tictactoe-js/
 ├── index.html                    Empty page shell + script tags (loaded in this order)
 ├── css/
-│   ├── style.css                 CSS entry point
 │   ├── base.css                  Theme, reset and arcade frame
 │   ├── layout.css                Header and shared screen layout
 │   ├── board.css                 Board, cells and turn indicator
