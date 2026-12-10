@@ -64,6 +64,18 @@
     gap: 2.5cqw;
 }
 
+.actions-inline {
+    flex-wrap: nowrap;
+    gap: clamp(6px, 1.5cqw, 12px);
+}
+
+.actions-inline .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: clamp(8px, 2cqw, 16px);
+    white-space: nowrap;
+}
+
 .toast {
     position: absolute;
     left: 50%;

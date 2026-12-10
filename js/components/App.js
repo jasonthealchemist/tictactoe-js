@@ -42,6 +42,7 @@ const MODAL_DEFINITIONS = {
     id: 'm-quit',
     title: 'QUIT?',
     text: 'This ends the game for both players.',
+    actionsClass: 'actions-inline',
     buttons: [
       { id: 'btn-quit-yes', label: 'YES, QUIT' },
       { id: 'btn-quit-no', label: 'KEEP PLAYING', variant: 'alt' }

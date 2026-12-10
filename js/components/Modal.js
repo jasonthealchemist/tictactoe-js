@@ -39,7 +39,10 @@ export class Modal extends Component {
     this.codeElement.className = 'code';
     this.codeElement.hidden = !withCode;
 
-    this.actions.className = 'actions';
+    this.actions.className = [
+      'actions',
+      this.options.actionsClass
+    ].filter(Boolean).join(' ');
 
     this.setButtonAttributes();
   }
