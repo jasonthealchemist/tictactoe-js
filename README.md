@@ -21,7 +21,9 @@ tictactoe-js/
 │   ├── landscape.css             Landscape and tablet layouts
 │   └── background.css            Animated arcade backdrop
 ├── js/
-│   ├── config.js                 ALL constants (server address, timings, sizes, texts, sprite colors)
+│   ├── config.js                 Game and background settings
+│   ├── assets/
+│   │   └── BackgroundSprites.js  Pixel patterns for the animated backdrop
 │   ├── utils.js                  sleep(), svgElement()
 │   ├── components/               UI classes (Step 1 create, Step 2 attributes, Step 3 append)
 │   │   ├── Component.js          Base class: the three steps + render(target)
