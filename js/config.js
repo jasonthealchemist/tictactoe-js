@@ -102,49 +102,6 @@ export const PALETTE = {
 export const BACKGROUND = {
   speed: 1,
   accent: '#ff3b9a',
-  sprites: {
-    invader: {
-      pixel: 5,
-      rows: [
-        '  #     #  ',
-        '   #   #   ',
-        '  #######  ',
-        ' ## ### ## ',
-        '###########',
-        '# ####### #',
-        '# #     # #',
-        '   ## ##   '
-      ]
-    },
-    ufo: {
-      pixel: 6,
-      rows: [
-        '    #####    ',
-        '  #########  ',
-        ' ########### ',
-        '## ## ## ## #',
-        '#############',
-        '  ###   ###  ',
-        ' #         # '
-      ]
-    },
-    rocket: {
-      pixel: 6,
-      rows: [
-        '   #   ',
-        '  ###  ',
-        '  ###  ',
-        ' ##### ',
-        ' ##### ',
-        '#######',
-        '# ### #',
-        '# ### #',
-        '  # #  ',
-        ' #   # '
-      ]
-    }
-  },
-
   marching: [
     { top: '13.75vh', colors: ['#7cff6b', '#7cff6b', '#4de1ff', '#4de1ff', '#ff3b9a'] },
     { top: '21vh', colors: ['#7cff6b', '#7cff6b', '#7cff6b', '#7cff6b', '#7cff6b'] }

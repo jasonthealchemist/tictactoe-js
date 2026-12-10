@@ -1,5 +1,6 @@
 import { Component } from './Component.js';
 import { BACKGROUND } from '../config.js';
+import { BACKGROUND_SPRITES } from '../assets/BackgroundSprites.js';
 import { svgElement } from '../utils.js';
 
 
@@ -47,7 +48,7 @@ export class Background extends Component {
 
 
   sprite(name) {
-    const { rows, pixel } = BACKGROUND.sprites[name];
+    const { rows, pixel } = BACKGROUND_SPRITES[name];
     const svg = svgElement('svg', {
       width: rows[0].length * pixel,
       height: rows.length * pixel,
