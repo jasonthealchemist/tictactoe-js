@@ -10,6 +10,11 @@ export class LandingScreen extends Component {
     this.steps = document.createElement('ol');
     this.stepItems = HOW_TO_PLAY.map(() => document.createElement('li'));
 
+    this.resumeBox = document.createElement('div');
+    this.resumeTitle = document.createElement('h2');
+    this.resumeList = document.createElement('div');
+    this.resumeHandler = () => {};
+
     this.createButton = document.createElement('button');
 
     this.joinRow = document.createElement('div');
@@ -29,6 +34,15 @@ export class LandingScreen extends Component {
 
     this.steps.className = 'howto';
     this.fillSteps();
+
+    this.resumeBox.id = 'resume-box';
+    this.resumeBox.className = 'resume';
+    this.resumeBox.hidden = true;
+
+    this.resumeTitle.className = 'sub';
+    this.resumeTitle.textContent = 'YOUR GAME IS WAITING';
+
+    this.resumeList.className = 'resume-list';
 
     this.createButton.id = 'btn-create';
     this.createButton.className = 'btn';
@@ -80,9 +94,12 @@ export class LandingScreen extends Component {
       this.watchButton
     );
 
+    this.resumeBox.append(this.resumeTitle, this.resumeList);
+
     this.container.append(
       this.subtitle,
       this.steps,
+      this.resumeBox,
       this.createButton,
       this.joinRow,
       this.message
@@ -106,6 +123,27 @@ export class LandingScreen extends Component {
 
   onWatch(handler) {
     this.watchButton.addEventListener('click', handler);
+  }
+
+  onResume(handler) {
+    this.resumeHandler = handler;
+  }
+
+  /** Saved games that can be rejoined: [{ id, label }] */
+  setResumeOffers(offers) {
+    const buttons = offers.map(({ id, label }) => {
+      const button = document.createElement('button');
+
+      button.type = 'button';
+      button.className = 'btn';
+      button.textContent = label;
+      button.addEventListener('click', () => this.resumeHandler(id));
+
+      return button;
+    });
+
+    this.resumeList.replaceChildren(...buttons);
+    this.resumeBox.hidden = buttons.length === 0;
   }
 
   getCode() {
