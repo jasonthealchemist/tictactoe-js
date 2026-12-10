@@ -15,7 +15,7 @@ export const CONFIG = {
   STORAGE_KEY: 'tictactoe.session',
   TAB_KEY: 'tictactoe.tab',
   SESSION_MAX_AGE_MS: 2 * 60 * 60 * 1000,
-  RECONNECT_MS: 2 * 60 * 1000,
+  RECONNECT_MS: 5 * 60 * 1000,
   AWAY_GRACE_MS: 2500,
   LIVE_MS: 4000,
   PAUSE_TICK_MS: 250
@@ -114,6 +114,70 @@ export const PALETTE = {
     lo: '#1a5fb0',
     line: '#0b2a55'
   }
+};
+
+/* ---------- Arcade background ---------- */
+
+export const BACKGROUND = {
+  speed: 1,
+  accent: '#ff3b9a',
+
+  /* Pixel maps: '#' is a filled pixel. The colour comes from the CSS `color`. */
+  sprites: {
+    invader: {
+      pixel: 5,
+      rows: [
+        '  #     #  ',
+        '   #   #   ',
+        '  #######  ',
+        ' ## ### ## ',
+        '###########',
+        '# ####### #',
+        '# #     # #',
+        '   ## ##   '
+      ]
+    },
+    ufo: {
+      pixel: 6,
+      rows: [
+        '    #####    ',
+        '  #########  ',
+        ' ########### ',
+        '## ## ## ## #',
+        '#############',
+        '  ###   ###  ',
+        ' #         # '
+      ]
+    },
+    rocket: {
+      pixel: 6,
+      rows: [
+        '   #   ',
+        '  ###  ',
+        '  ###  ',
+        ' ##### ',
+        ' ##### ',
+        '#######',
+        '# ### #',
+        '# ### #',
+        '  # #  ',
+        ' #   # '
+      ]
+    }
+  },
+
+  /* Rows of marching invaders (top is a share of the screen height) */
+  marching: [
+    { top: '13.75vh', colors: ['#7cff6b', '#7cff6b', '#4de1ff', '#4de1ff', '#ff3b9a'] },
+    { top: '21vh', colors: ['#7cff6b', '#7cff6b', '#7cff6b', '#7cff6b', '#7cff6b'] }
+  ],
+
+  ufo: { top: '8vh', color: '#ff3b30' },
+
+  rockets: [
+    { side: 'left', offset: '7%', bottom: '-80px', color: '#ffffff', delay: '0s' },
+    { side: 'right', offset: '8%', bottom: '-380px', color: '#4de1ff', delay: '0s' }
+  ]
 };
 
 /* ---------- Texts ---------- */

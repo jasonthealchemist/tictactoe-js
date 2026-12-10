@@ -44,19 +44,13 @@ body {
     color: #fff;
     font-family: var(--body);
 
-    background:
-        repeating-linear-gradient(
-            92deg,
-            #1b120c 0 7px,
-            #22170f 7px 13px,
-            #17100a 13px 22px
-        ),
-        #1b120c;
+    background: #05041a;
 }
 
 .screen {
     container-type: inline-size;
     position: relative;
+    z-index: 1;
 
     width: min(96vw, 640px);
     height: min(96dvh, 780px);
