@@ -55,13 +55,11 @@ h1 { font-size: max(13px, 5cqw); }
 .howto { font-size: max(16px, 4.6cqw); padding: 2cqw 3cqw 2cqw 7cqw; }
 .btn { font-size: max(10px, 2.8cqw); min-height: var(--touch); padding: 1.6cqw 3.2cqw; }
 .btn.mini { font-size: max(9px, 2cqw); min-height: 0; padding: 1cqw 2cqw; }
-input, .player-select { font-size: max(16px, 3.2cqw); min-height: var(--touch); }
-#player-name { width: min(24rem, 92%); }
+input, .player-select { font-size: max(16px, 2.6cqw); min-height: var(--touch); }
 .msg { font-size: max(15px, 3.4cqw); }
 .turn { font-size: max(9px, 3cqw); }
 .hud, .scoreboard { font-size: max(9px, 2cqw); }
 .who small, .mid { font-size: max(15px, 3.2cqw); }
-.join { width: min(24rem, 100%); }
 .resume { width: 100%; }
 
 .card { max-height: 100%; }
@@ -96,9 +94,9 @@ input, .player-select { font-size: max(16px, 3.2cqw); min-height: var(--touch); 
 .history-table td .btn { margin: 0; }
 .history-summary { font-size: max(9px, 1.7cqw); line-height: 1.4; }
 .outcome { font-size: max(10px, 2.4cqw); line-height: 1.3; }
-.player-select { width: 100%; max-width: 24rem; padding: 0.4em; }
+.player-select { width: 100%; max-width: 16rem; padding: 0.4em; }
 .mode-row { gap: 1.5cqw; }
-.mode-row .btn { flex: 1 1 auto; }
+.mode-row .btn { flex: 0 0 auto; }
 .history .msg { min-height: 0; text-align: center; }
 .history > .sub, .moves-box > .sub { line-height: 1.3; overflow-wrap: anywhere; text-align: center; }
 .history > .btn, .moves-box > .btn { align-self: center; min-width: 40%; }
@@ -178,7 +176,8 @@ input, .player-select { font-size: max(16px, 3.2cqw); min-height: var(--touch); 
     .landing > .resume { grid-area: resume; }
     .landing > #player-name { grid-area: name; width: 100%; }
     .landing > #btn-create { grid-area: create; justify-self: center; }
-    .landing > .join { grid-area: join; width: 100%; }
+    .landing > .join { grid-area: join; width: 100%; flex-wrap: wrap; }
+    .landing .join input { flex: 1 1 30cqw; min-width: 0; }
     .landing > #btn-history { grid-area: history; justify-self: center; }
     .landing > .msg { grid-area: msg; text-align: center; align-self: start; }
 
@@ -231,7 +230,7 @@ input, .player-select { font-size: max(16px, 3.2cqw); min-height: var(--touch); 
     .history > #btn-rooms-back { grid-area: rback; }
     .history > .msg { grid-area: msg; }
     .history > #btn-history-back { grid-area: back; }
-    .history .mode-row .btn { flex: 1 1 0; }
+    .history .mode-row .btn { flex: 0 0 auto; }
     .history .sub, .history-summary { font-size: max(8px, 1.9cqw); }
 
     .history > .moves-box:not([hidden]) {

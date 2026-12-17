@@ -45,7 +45,7 @@ tictactoe-js/
 │   ├── game/
 │   │   ├── GameSession.js        State of the current game (room, marks, scores, phase)
 │   │   ├── GameController.js     Composes the game flow modules
-│   │   └── controller/           Startup, room actions, presence, persistence, gameplay, exit
+│   │   └── controller/           Startup, room actions, session polling, persistence, gameplay, exit
 │   └── main.js                   Creates the objects and starts the game
 ```
 
@@ -62,9 +62,10 @@ tictactoe-js/
 3. Open the same page in a **second browser window** (a private window works well). Create a room in one
    window and join with the code in the other. A third window can press **Watch** to spectate.
 
-The server allows requests from any origin, so the page can be served by Live Server (port 5500)
-while the servlets stay on port 8080. If the page says "Cannot reach the server", check that Payara
-is running and that `BASE_URL` in `js/config.js` is correct.
+Live Server (port 5500) works for both servers: `TicTacToeServer` allows any origin and
+`tictactoe-ws` allowlists `http://localhost:5500` / `http://127.0.0.1:5500`.
+If the page says "Cannot reach the server", check that Payara is running and that
+`BASE_URL` / `WS_BASE_URL` in `js/config.js` are correct.
 
 ## How the game works
 
@@ -78,20 +79,20 @@ is running and that `BASE_URL` in `js/config.js` is correct.
 | Quit | `reset` removes the room. The other player sees "Opponent left" and the game ends. |
 | Spectator | **Watch** only polls the board and never calls `move`. It starts at the newest round and follows the players automatically when they press **Play again**. |
 | Reload | The game is saved on every change. Reloading the tab brings back the board, scores, round and any open pop-up (also for spectators). |
-| Closed tab | The saved game is offered on the home screen as **RECONNECT <code>** (or type the code and press **Join**). The other players see **GAME PAUSED** with a 5:00 countdown. |
-| No reconnect | After 5 minutes the waiting player gets **Opponent left**, and the rooms are removed from the server. |
+| Closed tab | Nothing is sent to the server and nobody is paused: the board stays as it was. The saved game is offered on the home screen as **RECONNECT <code>** (or type the code and press **Join**). |
+| Opponent left | Only when the other player presses **Quit** (`reset` removes the room) does the waiting player get **Opponent left**. |
 
-## Reload, closed tabs and the pause
+## Reload and closed tabs
 
-The provided server has no "who is online" feature, so the page works around it:
+The provided server has no "who is online" feature, and the page does not track presence:
 
 - The game is saved in `localStorage`, one record per game. `sessionStorage` remembers which record a tab owns, so a reload
   restores the right game even when two windows share one browser.
-- When a player's tab closes or reloads (`pagehide`), the page creates a small marker room `<code>-away-<A|B>` with two
-  `createGame` calls (`check` reports `true` for a room with two players). The other players and spectators see it while polling.
-- If the marker stays for about 2.5 seconds (a reload is shorter than that), the board is locked and a pause pop-up counts down
-  `RECONNECT_MS` (5 minutes, `js/config.js`). When the player returns, the marker is removed and the game continues.
-- A crash, a power cut or a lost connection does not send the closing signal, so those are **not** detected as a pause.
+- Closing a tab sends nothing to the server: no away markers, no pause pop-up, no countdown.
+  The board stays as it was, and the other players keep playing (or wait) as normal.
+- Reopening the tab (or picking **RECONNECT <code>** on the home screen) restores the saved
+  session and re-polls the board. A game only ends remotely when the other player presses **Quit**,
+  which removes the room and shows **Opponent left**.
 
 ## Servlet reference
 

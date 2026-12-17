@@ -63,26 +63,7 @@
     display: flex;
     justify-content: center;
     align-items: stretch;
-    flex-wrap: wrap;
     gap: 2cqw;
-    width: min(24rem, 92%);
-}
-
-.join input {
-    flex: 1 1 auto;
-    min-width: 0;
-}
-
-#join-key {
-    flex: 1 1 100%;
-}
-
-#join-key::placeholder {
-    font-size: 0.8em;
-}
-
-.landing > .btn {
-    width: min(24rem, 92%);
 }
 
 input {
@@ -104,7 +85,4 @@ input:focus {
     outline: none;
 }
 
-#player-name {
-    width: min(24rem, 92%);
-    font-size: 1rem;
-}
+

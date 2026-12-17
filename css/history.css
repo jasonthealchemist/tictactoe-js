@@ -44,6 +44,13 @@
     word-break: break-word;
 }
 
+.history-table td .btn {
+    min-height: 2.5rem;
+    padding: 0.55em 1.1em;
+    font-size: max(11px, 1.9cqw);
+    white-space: nowrap;
+}
+
 .moves-box {
     display: flex;
     flex-direction: column;
@@ -105,14 +112,14 @@
 }
 
 .player-select {
-    width: min(24rem, 92%);
-    padding: 0.6em;
+    width: min(16rem, 92%);
+    padding: 1.4cqw;
 
     color: #fff;
     background: #000;
-    border: 0.2rem solid var(--navy-2);
+    border: 0.7cqw solid var(--navy-2);
 
-    font: 400 1rem var(--body);
+    font: 400 clamp(16px, 3.2cqw, 22px) var(--px);
 }
 
 .player-select:focus {

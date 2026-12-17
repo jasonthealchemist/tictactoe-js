@@ -62,7 +62,7 @@ export class LandingScreen extends Component {
 
     this.codeInput.id = 'join-key';
     this.codeInput.maxLength = CONFIG.ROOM_CODE_LENGTH;
-    this.codeInput.placeholder = 'ROOM CODE';
+    this.codeInput.placeholder = 'CODE';
     this.codeInput.autocomplete = 'off';
     this.codeInput.setAttribute('aria-label', 'Room code');
 
