@@ -1,3 +1,21 @@
+/* =========================================================
+   fit.css: one-screen responsive layer
+   1. Variables
+   2. Page and card sizing
+   3. Shared controls and text
+   4. Landing screen
+   5. Game screen (HUD, board)
+   6. Dialogs and toast
+   7. History: lists, tables, summary
+   8. History: moves and replay
+   9. Pager
+   10. Container queries (compact tables)
+   11. Landscape (short, wide screens)
+   ========================================================= */
+
+
+/* ---------- 1. Variables ---------- */
+
 :root {
     --gap: max(8px, 2vmin);
     --avail-w: calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - 2 * var(--gap));
@@ -16,6 +34,9 @@
 @media (max-height: 600px) and (min-aspect-ratio: 6/5) {
     :root { --card-w: 660px; --card-h: 600px; --card-ratio: 1.9; --touch: 34px; }
 }
+
+
+/* ---------- 2. Page and card sizing ---------- */
 
 html, body {
     height: 100dvh;
@@ -43,75 +64,122 @@ body { touch-action: manipulation; }
 
 header { flex: 0 0 auto; }
 .view { gap: 1.6cqw; }
-.hud { flex-wrap: wrap; gap: 1cqw; }
-.room { display: flex; flex-wrap: wrap; align-items: center; gap: 1cqw; }
 
 .landing, .history { overflow: hidden; }
-.landing { justify-content: space-evenly; gap: 2cqw; }
 
 .icon { font-size: max(18px, 7.5cqw); }
 h1 { font-size: max(13px, 5cqw); }
 .sub { font-size: max(10px, 3cqw); }
-.howto { font-size: max(16px, 4.6cqw); padding: 2cqw 3cqw 2cqw 7cqw; }
+
+
+/* ---------- 3. Shared controls and text ---------- */
+
 .btn { font-size: max(10px, 2.8cqw); min-height: var(--touch); padding: 1.6cqw 3.2cqw; }
 .btn.mini { font-size: max(9px, 2cqw); min-height: 0; padding: 1cqw 2cqw; }
-input, .player-select { font-size: max(16px, 2.6cqw); min-height: var(--touch); }
-.msg { font-size: max(15px, 3.4cqw); }
-.turn { font-size: max(9px, 3cqw); }
-.hud, .scoreboard { font-size: max(9px, 2cqw); }
+input { font-size: max(16px, 2.6cqw); min-height: var(--touch); }
+.msg { font-size: max(15px, 3.4cqw); min-height: 0; }
+
+
+/* ---------- 4. Landing screen ---------- */
+
+.landing { justify-content: space-evenly; gap: 1.6cqw; }
+
+.howto { font-size: max(16px, 4.6cqw); padding: 2cqw 3cqw 2cqw 7cqw; line-height: 1.05; }
+.howto li + li { margin-top: 0.6cqw; }
+
+.resume { width: 100%; gap: 1cqw; padding: 1.4cqw 3cqw; }
+.resume .btn { padding: 1.2cqw 2.4cqw; min-height: 0; }
+
+.landing:has(.resume:not([hidden])) .howto { font-size: max(14px, 3.6cqw); padding-block: 1.2cqw; }
+
+
+/* ---------- 5. Game screen ---------- */
+
+.hud { flex-wrap: wrap; gap: 1cqw; font-size: max(9px, 2cqw); }
+.room { display: flex; flex-wrap: wrap; align-items: center; gap: 1cqw; }
+.scoreboard { font-size: max(9px, 2cqw); }
 .who small, .mid { font-size: max(15px, 3.2cqw); }
-.resume { width: 100%; }
+.turn { font-size: max(9px, 3cqw); }
+
+
+/* ---------- 6. Dialogs and toast ---------- */
 
 .card { max-height: 100%; }
 .card h2 { font-size: max(13px, 4.4cqw); }
 .card p { font-size: max(16px, 4cqw); }
 .card .code { font-size: max(14px, 5.5cqw); }
+.actions-inline .btn { white-space: normal; line-height: 1.3; }
 .toast { font-size: max(8px, 2cqw); white-space: normal; text-align: center; max-width: 94%; }
 
-.resume { gap: 1cqw; padding: 1.4cqw 3cqw; }
-.resume .btn { padding: 1.2cqw 2.4cqw; min-height: 0; }
-.landing { gap: 1.6cqw; }
-.msg { min-height: 0; }
-.howto { line-height: 1.05; }
-.howto li + li { margin-top: 0.6cqw; }
 
-.landing:has(.resume:not([hidden])) .howto { font-size: max(14px, 3.6cqw); padding-block: 1.2cqw; }
-
-.actions-inline .btn { white-space: normal; line-height: 1.3; }
+/* ---------- 7. History: lists, tables, summary ---------- */
 
 .history:not([hidden]) { align-items: stretch; gap: 1.2cqw; }
 .history > * { flex: 0 0 auto; }
 .history > .table-wrap { flex: 1 1 0; }
+.history > .sub,
+.moves-box > .sub { line-height: 1.3; overflow-wrap: anywhere; text-align: center; }
+.history > .btn,
+.moves-box > .btn { align-self: center; min-width: 40%; }
+.history .msg { text-align: center; }
+
 .table-wrap { min-height: 0; overflow: hidden; }
-.moves-box { flex: 1 1 0; min-height: 0; gap: 1.2cqw; }
-.moves-box > .table-wrap { flex: 1 1 0; }
-.moves-box > * { flex-shrink: 0; }
-.moves-box > .table-wrap { flex-shrink: 1; }
 
 .history-table { min-width: 0; width: 100%; font-size: max(14px, 2.6cqw); border-width: 0.6cqw; }
 .history-table th { font-size: max(8px, 1.4cqw); padding: 0.5em 0.5em; }
 .history-table td { padding: 0.35em 0.5em; word-break: normal; overflow-wrap: anywhere; }
 .history-table td .btn { margin: 0; }
+
 .history-summary { font-size: max(9px, 1.7cqw); line-height: 1.4; }
 .outcome { font-size: max(10px, 2.4cqw); line-height: 1.3; }
-.player-select { width: 100%; max-width: 16rem; padding: 0.4em; }
+
 .mode-row { gap: 1.5cqw; }
 .mode-row .btn { flex: 0 0 auto; }
-.history .msg { min-height: 0; text-align: center; }
-.history > .sub, .moves-box > .sub { line-height: 1.3; overflow-wrap: anywhere; text-align: center; }
-.history > .btn, .moves-box > .btn { align-self: center; min-width: 40%; }
 
-.replay-box { flex-direction: row; justify-content: center; gap: 4cqw; }
-.replay-grid { width: 26cqw; gap: 0.8cqw; }
-.replay-cell { border-width: 0.5cqw; }
+.player-select {
+    width: auto;
+    max-width: 12rem;
+    min-height: 0;
+    padding: 0.15em 0.4em;
+    font-size: max(16px, 2.2cqw);
+}
 
-.pager { display: flex; justify-content: center; align-items: center; gap: 2cqw; }
+/* Hide the list view while a game's moves are open */
+.history:has(> .moves-box:not([hidden])) > :is(.sub, .mode-row, .history-summary, .table-wrap, .pager, #btn-rooms-back, #btn-history-back) {
+    display: none;
+}
+
+
+/* ---------- 8. History: moves and replay ---------- */
+
+.moves-box { flex: 1 1 0; min-height: 0; gap: 3cqw; }
+.moves-box > * { flex-shrink: 0; }
+.moves-box > .table-wrap { flex: 1 1 0; flex-shrink: 1; min-height: 18cqw; }
+
+.replay-box {
+    flex: 0 0 auto;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 3cqw;
+    width: 100%;
+}
+.replay-box .btn { margin: 0; }
+
+.replay-grid { width: 30cqw; gap: 0; margin: 0.4rem auto 0; }
+.replay-cell { border-width: 0 0.9cqw 0.9cqw 0; min-width: 0; min-height: 0; }
+
+
+/* ---------- 9. Pager ---------- */
+
+.pager { display: flex; justify-content: center; align-items: center; gap: 4cqw; margin: 1cqw 0; }
 .pager[hidden] { display: none; }
 .pager .btn { margin: 0; min-height: 0; padding: 1cqw 2.2cqw; }
 .pager .btn:disabled { opacity: 0.4; cursor: default; filter: none; transform: none; }
 .pager-label { font: 400 max(9px, 1.8cqw) var(--px); color: var(--muted); }
 
-.history:has(> .moves-box:not([hidden])) > :is(.sub, .mode-row, .history-summary, .table-wrap, .pager, #btn-rooms-back, #btn-history-back) { display: none; }
+
+/* ---------- 10. Container queries ---------- */
 
 @container (min-width: 520px) {
     .history-table.moves td:nth-child(4) { white-space: nowrap; }
@@ -148,12 +216,22 @@ input, .player-select { font-size: max(16px, 2.6cqw); min-height: var(--touch); 
     .rooms td:nth-child(4) { display: none; }
 }
 
+
+/* ---------- 11. Landscape (short, wide screens) ---------- */
+
 @media (max-height: 600px) and (min-aspect-ratio: 6/5) {
+
+    /* shared */
     .inner { padding: 2cqw 3.5cqw; gap: 1cqw; }
     .view { gap: 1cqw; }
     .icon { font-size: max(16px, 4.5cqw); }
     h1 { font-size: max(12px, 3.8cqw); }
+    .sub { font-size: max(9px, 2.4cqw); }
+    .btn { font-size: max(9px, 2.2cqw); padding: 1cqw 2.4cqw; }
+    input { min-height: var(--touch); padding: 0.6cqw; }
+    .msg { font-size: max(13px, 2.6cqw); line-height: 1; }
 
+    /* landing */
     .landing:not([hidden]) {
         display: grid;
         grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
@@ -181,22 +259,28 @@ input, .player-select { font-size: max(16px, 2.6cqw); min-height: var(--touch); 
     .landing > #btn-history { grid-area: history; justify-self: center; }
     .landing > .msg { grid-area: msg; text-align: center; align-self: start; }
 
-    .sub { font-size: max(9px, 2.4cqw); }
     .howto { font-size: max(14px, 3.1cqw); padding: 1cqw 1.6cqw 1cqw 5cqw; border-width: 0.5cqw; }
     .howto li + li { margin-top: 0.3cqw; }
-    .btn { font-size: max(9px, 2.2cqw); padding: 1cqw 2.4cqw; }
-    input, .player-select { min-height: var(--touch); padding: 0.6cqw; }
-    .msg { font-size: max(13px, 2.6cqw); }
-    .resume { padding: 0.8cqw 1.6cqw; gap: 0.6cqw; }
-    .resume-list { flex-wrap: nowrap; gap: 1cqw; width: 100%; }
-    .resume-list .btn { flex: 1 1 0; min-width: 0; min-height: 0; white-space: normal; line-height: 1.25; padding: 0.8cqw 1cqw; font-size: max(8px, 1.8cqw); }
-    .landing:has(.resume:not([hidden])) .howto { font-size: max(13px, 2.7cqw); }
-    .landing:has(.resume:not([hidden])) > .sub:first-child { display: none; }
-    .landing:has(.resume:not([hidden])) { row-gap: 0.5cqw; }
-    .landing:has(.resume:not([hidden])) .howto li + li { margin-top: 0; }
-    .msg { line-height: 1; }
-    .resume .sub { font-size: max(8px, 1.8cqw); }
 
+    .resume { padding: 0.8cqw 1.6cqw; gap: 0.6cqw; }
+    .resume .sub { font-size: max(8px, 1.8cqw); }
+    .resume-list { flex-wrap: nowrap; gap: 1cqw; width: 100%; }
+    .resume-list .btn {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 0;
+        white-space: normal;
+        line-height: 1.25;
+        padding: 0.8cqw 1cqw;
+        font-size: max(8px, 1.8cqw);
+    }
+
+    .landing:has(.resume:not([hidden])) { row-gap: 0.5cqw; }
+    .landing:has(.resume:not([hidden])) > .sub:first-child { display: none; }
+    .landing:has(.resume:not([hidden])) .howto { font-size: max(13px, 2.7cqw); }
+    .landing:has(.resume:not([hidden])) .howto li + li { margin-top: 0; }
+
+    /* dialogs */
     .card { width: min(92%, 70cqw); padding: 2.5cqw 3cqw; }
     .card h2 { margin-bottom: 1.2cqw; font-size: max(12px, 3cqw); }
     .card p { margin-bottom: 1.5cqw; font-size: max(14px, 3cqw); line-height: 1.05; }
@@ -204,6 +288,7 @@ input, .player-select { font-size: max(16px, 2.6cqw); min-height: var(--touch); 
     .final-score { font-size: max(10px, 2.4cqw); margin-top: 0.4em; }
     .overlay { padding: 2cqw; }
 
+    /* history list */
     .history:not([hidden]):not(:has(> .moves-box:not([hidden]))) {
         display: grid;
         grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
@@ -233,6 +318,7 @@ input, .player-select { font-size: max(16px, 2.6cqw); min-height: var(--touch); 
     .history .mode-row .btn { flex: 0 0 auto; }
     .history .sub, .history-summary { font-size: max(8px, 1.9cqw); }
 
+    /* history moves + replay */
     .history > .moves-box:not([hidden]) {
         display: grid;
         grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
@@ -252,8 +338,12 @@ input, .player-select { font-size: max(16px, 2.6cqw); min-height: var(--touch); 
     .moves-box > .pager { grid-area: pager; }
     .moves-box > .replay-box { grid-area: replay; }
     .moves-box > .btn { grid-area: list; }
-    .replay-grid { width: 20cqw; }
 
+    .replay-box { flex-direction: row; justify-content: center; align-items: center; gap: 3cqw; width: auto; }
+    .replay-box .btn { margin: 0; }
+    .replay-grid { width: 20cqw; margin: 0.4rem; }
+
+    /* game */
     #view-game:not([hidden]) {
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -275,4 +365,19 @@ input, .player-select { font-size: max(16px, 2.6cqw); min-height: var(--touch); 
     #view-game .scoreboard.watch .mid { display: none; }
     #view-game .who small { display: inline; margin: 0 0 0 1.5cqw; }
     #view-game .hud, #view-game .scoreboard { font-size: max(9px, 2.2cqw); }
+}
+
+
+/* ---------- 12. Short portrait phones ---------- */
+
+@media (max-height: 720px) and (max-aspect-ratio: 6/5) {
+    .moves-box { gap: 1.6cqw; }
+    .moves-box > .table-wrap { min-height: 12cqw; }
+
+    .replay-box { gap: 1.6cqw; }
+    .replay-grid { width: 24cqw; margin-top: 0.3rem; }
+
+    .pager { gap: 3cqw; margin: 0; }
+    .history-table { font-size: max(13px, 2.4cqw); }
+    .btn { min-height: 34px; }
 }

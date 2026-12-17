@@ -57,10 +57,14 @@ export class Pager extends Component {
   }
 
   refresh() {
+    if (this.wrap.clientHeight === 0) {
+      return;
+    }
+
     this.container.hidden = false;
     this.starts = this.measure();
 
-    if (this.starts.length === 1) {
+    if (this.starts.length === 1 && !this.options.alwaysShow) {
       this.container.hidden = true;
       this.starts = this.measure();
     }

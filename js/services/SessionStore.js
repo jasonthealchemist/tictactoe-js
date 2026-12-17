@@ -184,4 +184,57 @@ export class SessionStore {
     this.tabId = null;
   }
 
+    async claimTab() {
+    if (typeof BroadcastChannel === 'undefined') {
+      return;
+    }
+
+    let token = null;
+
+    try {
+      token = this.tab.getItem(CONFIG.TAB_TOKEN_KEY);
+    } catch {
+    }
+
+    this.channel = new BroadcastChannel(CONFIG.TAB_CHANNEL);
+    window.addEventListener('pagehide', () => this.channel.close());
+
+    if (token && await this.isTokenInUse(token)) {
+      try {
+        this.tab.clear();
+      } catch {
+      }
+      token = null;
+    }
+
+    token = token || crypto.randomUUID();
+    this.token = token;
+
+    try {
+      this.tab.setItem(CONFIG.TAB_TOKEN_KEY, token);
+    } catch {
+    }
+
+    this.channel.onmessage = event => {
+      if (event.data?.type === 'ask' && event.data.token === this.token) {
+        this.channel.postMessage({ type: 'taken', token: event.data.token });
+      }
+    };
+  }
+
+  isTokenInUse(token) {
+    return new Promise(resolve => {
+      const timer = setTimeout(() => resolve(false), CONFIG.TAB_CHECK_MS);
+
+      this.channel.onmessage = event => {
+        if (event.data?.type === 'taken' && event.data.token === token) {
+          clearTimeout(timer);
+          resolve(true);
+        }
+      };
+
+      this.channel.postMessage({ type: 'ask', token });
+    });
+  }
+
 }

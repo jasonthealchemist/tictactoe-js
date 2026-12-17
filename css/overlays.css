@@ -114,3 +114,8 @@
     font: 400 clamp(15px, 3.6cqw, 25px) / 1.5 var(--px);
     text-shadow: 0.3cqw 0.3cqw 0 #7a1b0c;
 }
+
+.card:focus,
+.card:focus-visible {
+    outline: none;
+}

@@ -15,7 +15,10 @@ export const CONFIG = {
   TAB_KEY: 'tictactoe.tab',
   SESSION_MAX_AGE_MS: 2 * 60 * 60 * 1000,
   RECONNECT_MS: 5 * 60 * 1000,
-  LIVE_MS: 4000
+  LIVE_MS: 4000,
+  TAB_TOKEN_KEY: 'tictactoe.tabToken',
+  TAB_CHANNEL: 'tictactoe.tabs',
+  TAB_CHECK_MS: 250
 };
 
 export const CELLS = CONFIG.SIZE * CONFIG.SIZE;

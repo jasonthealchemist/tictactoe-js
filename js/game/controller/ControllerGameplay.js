@@ -151,20 +151,20 @@ export class ControllerGameplay {
     return `Three ${winner} in a row.`;
   }
 
-  async handleCellClick(index) {
-    const { session, rules } = this;
+    async handleCellClick(index) {
+    const { app, session, rules } = this;
 
     if (session.phase !== PHASE.PLAYING) {
       return;
     }
 
     if (session.isSpectator) {
-      this.app.notify('You are watching this game');
+      app.notify('You are watching this game');
       return;
     }
 
     if (rules.nextMark(session.board) !== session.myMark) {
-      this.app.notify('Wait for your opponent’s move');
+      app.notify('Wait for your opponent’s move');
       return;
     }
 

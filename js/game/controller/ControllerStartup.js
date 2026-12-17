@@ -79,10 +79,13 @@ export class ControllerStartup {
 
     try {
       const games = await history.getAllGames();
+      const mine = history.playerId();
       await this.loadGames(games.map(game => game.gameid));
 
       this.players = this.discoverPlayers();
-      this.selectedPlayerId = history.playerId();
+      this.selectedPlayerId = this.players.some(p => p.playerid === mine)
+        ? mine
+        : (this.players[0]?.playerid || mine);
       app.historyView.showPlayers(this.players, this.selectedPlayerId);
 
       await this.renderPlayerGames(this.selectedPlayerId);
@@ -161,9 +164,10 @@ export class ControllerStartup {
     });
 
     const mine = history.playerId();
+    const myName = history.playerName();
 
-    if (!byId.has(mine)) {
-      byId.set(mine, { playerid: mine, name: history.playerName() || 'YOU' });
+    if (!byId.has(mine) && myName) {
+      byId.set(mine, { playerid: mine, name: myName });
     }
 
     const players = [...byId.values()];

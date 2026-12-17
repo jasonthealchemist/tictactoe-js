@@ -12,12 +12,15 @@ new Background().render('app');
 const app = new App();
 app.render('app');
 
+const store = new SessionStore();
+await store.claimTab();
+
 const controller = new GameController(
   app,
   new ApiClient(),
   new GameRules(),
   new GameSession(),
-  new SessionStore(),
+  store,
   new HistoryApi()
 );
 

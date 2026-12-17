@@ -154,12 +154,16 @@ export class App extends Component {
 
     this.closeModals();
     modal.open();
+    this.inner.inert = true;
+    modal.focus();
   }
 
   closeModals() {
     Object.values(this.modals).forEach(modal => {
       modal.close();
     });
+
+    this.inner.inert = false;
   }
 
   notify(text, kind) {

@@ -70,26 +70,48 @@
 .replay-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 0.5rem;
+    grid-template-rows: repeat(3, 1fr);
 
     width: min(15rem, 72vw);
+    aspect-ratio: 1;
+    margin: 0.5rem;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 6%;
+
+    background:
+        radial-gradient(ellipse at center, #f6ecd0, #e9d9ad 70%, #cdb98a),
+        #e9d9ad;
+
+    box-shadow:
+        inset 0 0 1.2rem rgba(90, 60, 20, 0.6),
+        0 0 0 0.3rem var(--orange),
+        0 0 0 0.5rem #7a3b0a;
 }
 
 .replay-cell {
     display: grid;
     place-items: center;
 
-    aspect-ratio: 1;
+    padding: 9%;
 
-    border: 0.3rem solid var(--navy-2);
-    background: rgba(0, 0, 0, 0.25);
+    background: none;
+    border: 0 solid var(--line);
+    border-width: 0 0.25rem 0.25rem 0;
+}
 
-    font: 400 1.5rem var(--px);
+.replay-cell:nth-child(3n) {
+    border-right-width: 0;
+}
+
+.replay-cell:nth-child(n + 7) {
+    border-bottom-width: 0;
 }
 
 .replay-cell svg {
-    width: 72%;
-    height: 72%;
+    width: 100%;
+    height: 100%;
+    shape-rendering: crispEdges;
 }
 
 .replay-cell.win {
@@ -112,14 +134,16 @@
 }
 
 .player-select {
-    width: min(16rem, 92%);
-    padding: 1.4cqw;
+    width: auto;
+    min-width: 9rem;
+    max-width: 12rem;
+    padding: 0.15em 0.4em;
 
     color: #fff;
     background: #000;
-    border: 0.7cqw solid var(--navy-2);
+    border: 0.25rem solid var(--navy-2);
 
-    font: 400 clamp(16px, 3.2cqw, 22px) var(--px);
+    font: 400 1.1rem var(--body);
 }
 
 .player-select:focus {

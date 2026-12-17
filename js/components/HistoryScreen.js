@@ -31,8 +31,8 @@ export class HistoryScreen extends Component {
     this.movesTable = document.createElement('table');
     this.movesHead = document.createElement('thead');
     this.movesBody = document.createElement('tbody');
-    this.movesPager = new Pager({ wrap: this.movesWrap, body: this.movesBody });
-
+    this.movesPager = new Pager({ wrap: this.movesWrap, body: this.movesBody, alwaysShow: true });
+    
     this.replayBox = document.createElement('div');
     this.replayGrid = document.createElement('div');
     this.replayCells = [...Array(9)].map(() => document.createElement('div'));
@@ -248,8 +248,9 @@ export class HistoryScreen extends Component {
     this.summary.textContent = text || '';
   }
 
-  setRoomsBackVisible(visible) {
+    setRoomsBackVisible(visible) {
     this.roomsBackButton.hidden = !visible;
+    this.backButton.hidden = visible;
   }
 
   cell(text, className = '') {

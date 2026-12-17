@@ -28,6 +28,7 @@ export class Modal extends Component {
     this.card.className = 'card';
     this.card.setAttribute('role', 'dialog');
     this.card.setAttribute('aria-modal', 'true');
+    this.card.tabIndex = -1;
     this.card.setAttribute('aria-labelledby', `${id}-title`);
 
     this.titleElement.id = `${id}-title`;
@@ -76,6 +77,10 @@ export class Modal extends Component {
 
   open() {
     this.setVisible(true);
+  }
+
+  focus() {
+    this.card.focus({ preventScroll: true });
   }
 
   close() {
