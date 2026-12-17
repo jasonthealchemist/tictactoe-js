@@ -14,6 +14,7 @@ export class ControllerSession {
       board: this.rules.emptyBoard()
     });
 
+    this.history.recordRoom(this.session.gameId, code);
     this.persist();
     this.runLoop(this.session.token);
   }
@@ -71,8 +72,6 @@ export class ControllerSession {
 
     this.applyBoard(board);
 
-    await this.checkPresence(token);
-
     if (session.isSpectator && session.phase === PHASE.OVER && token === session.token) {
       await this.followRematch(token);
     }
@@ -106,8 +105,6 @@ export class ControllerSession {
       this.opponentLeft();
     } else if (started) {
       this.startRound(nextKey, SERVER.FIRST);
-    } else {
-      await this.checkPresence(token);
     }
   }
 

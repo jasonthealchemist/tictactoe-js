@@ -2,6 +2,7 @@ import { App } from './components/App.js';
 import { Background } from './components/Background.js';
 import { GameController } from './game/GameController.js';
 import { ApiClient } from './services/ApiClient.js';
+import { HistoryApi } from './services/HistoryApi.js';
 import { GameRules } from './services/GameRules.js';
 import { GameSession } from './game/GameSession.js';
 import { SessionStore } from './services/SessionStore.js';
@@ -16,7 +17,8 @@ const controller = new GameController(
   new ApiClient(),
   new GameRules(),
   new GameSession(),
-  new SessionStore()
+  new SessionStore(),
+  new HistoryApi()
 );
 
 controller.start();

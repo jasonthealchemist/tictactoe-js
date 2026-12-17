@@ -1,6 +1,11 @@
 export const CONFIG = {
   BASE_URL: 'http://localhost:8080/TicTacToeServer/tictactoeserver',
+  WS_BASE_URL: 'http://localhost:8080/tictactoe-ws/api/v1',
+  PLAYER_KEY: 'tictactoe.playerId',
+  NAME_KEY: 'tictactoe.playerName',
+  ROOMS_KEY: 'tictactoe.rooms',
   POLL_MS: 800,
+  REPLAY_MS: 2000,
   ROOM_CODE_LENGTH: 8,
   SIZE: 3,
   END_DELAY_MS: 900,
@@ -10,9 +15,7 @@ export const CONFIG = {
   TAB_KEY: 'tictactoe.tab',
   SESSION_MAX_AGE_MS: 2 * 60 * 60 * 1000,
   RECONNECT_MS: 5 * 60 * 1000,
-  AWAY_GRACE_MS: 2500,
-  LIVE_MS: 4000,
-  PAUSE_TICK_MS: 250
+  LIVE_MS: 4000
 };
 
 export const CELLS = CONFIG.SIZE * CONFIG.SIZE;
@@ -52,11 +55,10 @@ export const SEAT = {
   GUEST: 'B'
 };
 
-export const AWAY_MARKER = 'away';
-
 export const VIEW = {
   LANDING: 'landing',
-  GAME: 'game'
+  GAME: 'game',
+  HISTORY: 'history'
 };
 
 export const MODAL = {
@@ -64,8 +66,7 @@ export const MODAL = {
   RESULT: 'result',
   REMATCH: 'rematch',
   QUIT: 'quit',
-  LEFT: 'left',
-  PAUSE: 'pause'
+  LEFT: 'left'
 };
 
 export const SVG_NS = 'http://www.w3.org/2000/svg';

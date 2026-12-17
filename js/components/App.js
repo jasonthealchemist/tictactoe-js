@@ -1,6 +1,7 @@
 import { Component } from './Component.js';
 import { PixelSprites } from './PixelSprites.js';
 import { LandingScreen } from './LandingScreen.js';
+import { HistoryScreen } from './HistoryScreen.js';
 import { Board } from './Board.js';
 import { Scoreboard } from './Scoreboard.js';
 import { GameScreen } from './GameScreen.js';
@@ -56,16 +57,6 @@ const MODAL_DEFINITIONS = {
     buttons: [
       { id: 'btn-left-home', label: 'BACK TO HOME' }
     ]
-  },
-
-  [MODAL.PAUSE]: {
-    id: 'm-pause',
-    title: 'GAME PAUSED',
-    text: 'Waiting for your opponent to reconnect…',
-    withCode: true,
-    buttons: [
-      { id: 'btn-pause-quit', label: 'QUIT', variant: 'alt' }
-    ]
   }
 
 };
@@ -87,6 +78,7 @@ export class App extends Component {
   createComponents() {
     this.sprites = new PixelSprites();
     this.landing = new LandingScreen();
+    this.historyView = new HistoryScreen({ sprites: this.sprites });
     this.board = new Board({ sprites: this.sprites });
     this.scoreboard = new Scoreboard();
 
@@ -133,6 +125,7 @@ export class App extends Component {
   appendScreens() {
     this.landing.render(this.inner);
     this.game.render(this.inner);
+    this.historyView.render(this.inner);
   }
 
   appendOverlays() {
@@ -148,6 +141,7 @@ export class App extends Component {
   showView(name) {
     this.landing.setVisible(name === VIEW.LANDING);
     this.game.setVisible(name === VIEW.GAME);
+    this.historyView.setVisible(name === VIEW.HISTORY);
   }
 
   openModal(name) {

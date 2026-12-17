@@ -1,4 +1,5 @@
 import { CONFIG, MODAL, PHASE, SERVER, VIEW } from '../../config.js';
+import { formatDateSave } from '../../services/HistoryApi.js';
 import { sleep } from '../../utils.js';
 
 export class ControllerGameplay {
@@ -20,6 +21,7 @@ export class ControllerGameplay {
 
   startRound(key, mark) {
     this.session.startRound(key, mark, this.rules.emptyBoard());
+    this.history.recordRoom(this.session.gameId, this.session.baseKey);
 
     this.app.closeModals();
     this.app.board.clear();
@@ -102,7 +104,7 @@ export class ControllerGameplay {
 
     await sleep(CONFIG.END_DELAY_MS);
 
-    if (token === session.token && session.phase === PHASE.OVER && !session.paused) {
+    if (token === session.token && session.phase === PHASE.OVER) {
       this.openResult(winner);
     }
   }
@@ -161,11 +163,6 @@ export class ControllerGameplay {
       return;
     }
 
-    if (session.paused) {
-      this.app.notify('Game paused: waiting for your opponent');
-      return;
-    }
-
     if (rules.nextMark(session.board) !== session.myMark) {
       this.app.notify('Wait for your opponent’s move');
       return;
@@ -191,6 +188,7 @@ export class ControllerGameplay {
 
       if (board) {
         this.applyBoard(board);
+        await this.saveRecord(index);
       } else {
         this.app.notify('That square is taken');
       }
@@ -199,6 +197,24 @@ export class ControllerGameplay {
     }
 
     session.sending = false;
+  }
+
+  async saveRecord(index) {
+    const { app, history, session } = this;
+
+    try {
+      history.recordRoom(session.gameId, session.baseKey);
+      await history.saveMove({
+        gameid: session.gameId,
+        playerid: history.playerId(),
+        playerName: history.playerName() || `Player ${session.myMark}`,
+        symbol: session.myMark,
+        location: index,
+        datesave: formatDateSave()
+      });
+    } catch (error) {
+      app.notify(error.message || 'Record could not be saved.');
+    }
   }
 
   async playAgain() {

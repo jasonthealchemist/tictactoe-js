@@ -1,15 +1,9 @@
-import { MODAL, PHASE, ROLE, SEAT, VIEW } from '../../config.js';
+import { MODAL, PHASE, ROLE, VIEW } from '../../config.js';
 import { sleep } from '../../utils.js';
 
 export class ControllerPersistence {
   roomKeys() {
-    const { session } = this;
-
-    return [
-      ...session.keys,
-      session.awayKey(SEAT.HOST),
-      session.awayKey(SEAT.GUEST)
-    ];
+    return [...this.session.keys];
   }
 
   persist() {
@@ -108,7 +102,6 @@ export class ControllerPersistence {
     }
 
     this.persist();
-    this.announceBack();
     this.runLoop(session.token);
     return true;
   }

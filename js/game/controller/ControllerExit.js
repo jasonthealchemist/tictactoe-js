@@ -16,9 +16,7 @@ export class ControllerExit {
   cancelQuit() {
     const { app, session } = this;
 
-    if (session.paused) {
-      app.openModal(MODAL.PAUSE);
-    } else if (session.phase === PHASE.OVER) {
+    if (session.phase === PHASE.OVER) {
       app.openModal(MODAL.RESULT);
     } else if (session.phase === PHASE.REMATCH) {
       app.openModal(MODAL.REMATCH);
@@ -34,7 +32,6 @@ export class ControllerExit {
       return;
     }
 
-    this.stopPauseTimer();
     session.end();
     this.store.clear();
 
@@ -75,7 +72,6 @@ export class ControllerExit {
 
     const keys = this.roomKeys();
 
-    this.stopPauseTimer();
     session.end();
     this.store.clear();
 
@@ -87,7 +83,6 @@ export class ControllerExit {
     const { app, api, session } = this;
     const keys = session.isSpectator ? [] : this.roomKeys();
 
-    this.stopPauseTimer();
     session.end();
     this.store.clear();
     session.keys = [];

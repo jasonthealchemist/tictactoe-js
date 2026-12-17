@@ -15,12 +15,16 @@ export class LandingScreen extends Component {
     this.resumeList = document.createElement('div');
     this.resumeHandler = () => {};
 
+    this.nameInput = document.createElement('input');
+
     this.createButton = document.createElement('button');
 
     this.joinRow = document.createElement('div');
     this.codeInput = document.createElement('input');
     this.joinButton = document.createElement('button');
     this.watchButton = document.createElement('button');
+
+    this.historyButton = document.createElement('button');
 
     this.message = document.createElement('p');
   }
@@ -44,6 +48,12 @@ export class LandingScreen extends Component {
 
     this.resumeList.className = 'resume-list';
 
+    this.nameInput.id = 'player-name';
+    this.nameInput.maxLength = 30;
+    this.nameInput.placeholder = 'YOUR NAME';
+    this.nameInput.autocomplete = 'off';
+    this.nameInput.setAttribute('aria-label', 'Your player name');
+
     this.createButton.id = 'btn-create';
     this.createButton.className = 'btn';
     this.createButton.textContent = 'CREATE ROOM';
@@ -52,7 +62,7 @@ export class LandingScreen extends Component {
 
     this.codeInput.id = 'join-key';
     this.codeInput.maxLength = CONFIG.ROOM_CODE_LENGTH;
-    this.codeInput.placeholder = 'CODE';
+    this.codeInput.placeholder = 'ROOM CODE';
     this.codeInput.autocomplete = 'off';
     this.codeInput.setAttribute('aria-label', 'Room code');
 
@@ -63,6 +73,10 @@ export class LandingScreen extends Component {
     this.watchButton.id = 'btn-watch';
     this.watchButton.className = 'btn alt';
     this.watchButton.textContent = 'WATCH';
+
+    this.historyButton.id = 'btn-history';
+    this.historyButton.className = 'btn alt';
+    this.historyButton.textContent = 'HISTORY';
 
     this.message.id = 'landing-msg';
     this.message.className = 'msg';
@@ -100,12 +114,26 @@ export class LandingScreen extends Component {
       this.subtitle,
       this.steps,
       this.resumeBox,
+      this.nameInput,
       this.createButton,
       this.joinRow,
+      this.historyButton,
       this.message
     );
   }
 
+
+  onName(handler) {
+    this.nameInput.addEventListener('input', event => handler(event.target.value));
+  }
+
+  getName() {
+    return this.nameInput.value.trim();
+  }
+
+  setName(name) {
+    this.nameInput.value = name || '';
+  }
 
   onCreate(handler) {
     this.createButton.addEventListener('click', handler);
@@ -123,6 +151,10 @@ export class LandingScreen extends Component {
 
   onWatch(handler) {
     this.watchButton.addEventListener('click', handler);
+  }
+
+  onHistory(handler) {
+    this.historyButton.addEventListener('click', handler);
   }
 
   onResume(handler) {

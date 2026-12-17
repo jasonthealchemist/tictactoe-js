@@ -1,4 +1,6 @@
 :root {
+    font-size: 100%;
+
     --x: #ff3b30;
     --o: #2f8cf0;
     --o-text: #3d9bff;
@@ -18,6 +20,12 @@
 
 * {
     box-sizing: inherit;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+    display: none;
 }
 
 #app {

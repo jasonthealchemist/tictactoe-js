@@ -1,14 +1,13 @@
 import { ControllerStartup } from './controller/ControllerStartup.js';
 import { ControllerLobby } from './controller/ControllerLobby.js';
 import { ControllerSession } from './controller/ControllerSession.js';
-import { ControllerPresence } from './controller/ControllerPresence.js';
 import { ControllerPersistence } from './controller/ControllerPersistence.js';
 import { ControllerGameplay } from './controller/ControllerGameplay.js';
 import { ControllerExit } from './controller/ControllerExit.js';
 
 export class GameController {
-  constructor(app, api, rules, session, store) {
-    Object.assign(this, { app, api, rules, session, store });
+  constructor(app, api, rules, session, store, history) {
+    Object.assign(this, { app, api, rules, session, store, history });
   }
 }
 
@@ -16,7 +15,6 @@ export class GameController {
   ControllerStartup,
   ControllerLobby,
   ControllerSession,
-  ControllerPresence,
   ControllerPersistence,
   ControllerGameplay,
   ControllerExit

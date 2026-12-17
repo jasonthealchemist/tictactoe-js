@@ -13,13 +13,13 @@ tictactoe-js/
 │   ├── layout.css                Header and shared screen layout
 │   ├── board.css                 Board, cells and turn indicator
 │   ├── landing.css               Landing and reconnect screens
+│   ├── history.css               Match-history tables and replay
 │   ├── controls.css              Buttons, inputs and messages
 │   ├── game-info.css             HUD and scoreboard
 │   ├── overlays.css              Dialogs and toast notifications
 │   ├── motion.css                Animations and reduced-motion support
-│   ├── responsive.css            Phone and short-screen layouts
-│   ├── landscape.css             Landscape and tablet layouts
-│   └── background.css            Animated arcade backdrop
+│   ├── background.css            Animated arcade backdrop
+│   └── fit.css                   One-screen responsive layer (card sizing, landscape grids, paged History)
 ├── js/
 │   ├── config.js                 Game and background settings
 │   ├── assets/
@@ -34,9 +34,12 @@ tictactoe-js/
 │   │   ├── Scoreboard.js         YOU / DRAWS / OPPONENT
 │   │   ├── LandingScreen.js      How to play + create / join / watch
 │   │   ├── GameScreen.js         Room code, quit, scoreboard, board, turn indicator
+│   │   ├── HistoryScreen.js      Match history by player/room, outcome and replay grid
+│   │   ├── Pager.js              Splits History tables into measured pages (no scrolling)
 │   │   └── App.js                The CRT screen: builds and renders everything
 │   ├── services/
-│   │   ├── ApiClient.js          The only class that calls the servlets
+│   │   ├── ApiClient.js          Calls the TicTacToeServer servlets
+│   │   ├── HistoryApi.js         Calls the tictactoe-ws record service
 │   │   ├── GameRules.js          Whose turn, win lines, win / draw (no DOM)
 │   │   └── SessionStore.js       Saves games in the browser (reload + closed-tab reconnect)
 │   ├── game/
@@ -52,6 +55,8 @@ tictactoe-js/
    (admin console at http://localhost:4848, or copy the file into `glassfish/domains/domain1/autodeploy`).
    If a tic-tac-toe server is already deployed, use its context root in `BASE_URL` (`js/config.js`).
    Check it in Postman: `http://localhost:8080/TicTacToeServer/tictactoeserver/check?key=test` should answer `false`.
+   For game records, also deploy the `tictactoe-ws` WAR on the same Payara (context root
+   `/tictactoe-ws`); its moves are stored as flat files in `glassfish/domains/domain1/records`.
 2. **Frontend:** open this folder in VS Code, install the recommended **Live Server** extension,
    right-click `index.html` and choose **Open with Live Server**.
 3. Open the same page in a **second browser window** (a private window works well). Create a room in one
@@ -97,4 +102,36 @@ The provided server has no "who is online" feature, so the page works around it:
 | `board` | `key` | 9 squares, row by row, each followed by `:` (e.g. `X:::O::::`), or `[GAME NOT YET STARTED]` |
 | `move` | `key`, `tile`, `y` (row), `x` (column) | the new board, or `[TAKEN]` |
 | `reset` | `key` | `[EXIT]` (room removed) or `[NO GAME TO RESET]` |
+
+## Game records (tictactoe-ws)
+
+Record saving and the **HISTORY** screen follow the Tic Tac Toe Web Service
+specification §4, via `js/services/HistoryApi.js` (`WS_BASE_URL` in `js/config.js`):
+
+- Type your name in the **YOUR NAME** field on the landing page; it is kept in
+  `sessionStorage` (per tab, so two tabs can use different names and player ids)
+  and sent as `playerName` (falling back to `Player X` / `Player O`).
+- After every move a player makes, the page calls `POST /v1/games/save` with
+  `gameid` (deterministic UUID derived from the room key, so both players
+  save into the same game file), the browser's persistent `playerid`
+  (UUID in `sessionStorage`, per tab), `playerName`, `symbol`,
+  `location` (cell 0–8), and `datesave`.
+  The room code is kept in a browser-local map (gameid → room) for By-Room grouping.
+- The **HISTORY** button opens match history with two views. **BY PLAYER**
+  has a player picker (every recorded player; you are preselected): the
+  chosen player's games (`GET /v1/players/{playerid}/games`) with
+  PLAYED/WON/LOST/DRAW counts, and per game the room code, opponent,
+  result (`WIN VS …`, `LOST TO …`, `DRAW VS …`, or `INCOMPLETE`), and date
+  (`yyyy-MM-dd HH:mm:ss`, with seconds).
+  **BY ROOM** lists every room (`GET /v1/games`), its games and its X/O
+  players; inside a room each game shows who won it (`J WON`, `BEE WON`,
+  `DRAW`, or `INCOMPLETE`).
+- Selecting a game shows its room and game number, the outcome banner
+  (YOU WIN!/YOU LOST/DRAW, `<name> WON`, or `INCOMPLETE — NEXT TURN: …`),
+  and **all** moves of both players (player name, symbol, cell, date saved)
+  in ascending `datesave` order, plus the replay grid.
+- **REPLAY** recreates the selected game on a grid using the same pixel marks
+  as the board, placing the next recorded move every 2 seconds until the game
+  finishes (the winning line blinks at the end, like a finished game).
+  Press it again at any time to watch from the start.
 
