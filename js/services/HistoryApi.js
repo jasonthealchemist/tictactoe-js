@@ -96,12 +96,6 @@ export class HistoryApi {
     });
   }
 
-  async getAllGames() {
-    const data = await this.request('/games');
-
-    return data.list || [];
-  }
-
   async getPlayerGames(playerid = this.playerId()) {
     const data = await this.request(`/players/${playerid}/games`);
 

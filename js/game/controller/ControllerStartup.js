@@ -75,25 +75,11 @@ export class ControllerStartup {
   }
 
   async openPlayerList() {
-    const { app, history } = this;
-
-    try {
-      const games = await history.getAllGames();
-      const mine = history.playerId();
-      await this.loadGames(games.map(game => game.gameid));
-
-      this.players = this.discoverPlayers();
-      this.selectedPlayerId = this.players.some(p => p.playerid === mine)
-        ? mine
-        : (this.players[0]?.playerid || mine);
-      app.historyView.showPlayers(this.players, this.selectedPlayerId);
-
-      await this.renderPlayerGames(this.selectedPlayerId);
-    } catch (error) {
-      app.historyView.showGameRows([]);
-      app.historyView.setSummary('');
-      app.historyView.setMessage(error.message || 'Record not found.');
-    }
+    const mine = this.history.playerId();
+    this.players = [{ playerid: mine, name: this.history.playerName() || 'YOU' }];
+    this.selectedPlayerId = mine;
+    this.app.historyView.showPlayers(this.players, mine);
+    await this.renderPlayerGames(mine);
   }
 
   async renderPlayerGames(playerid) {
@@ -106,35 +92,21 @@ export class ControllerStartup {
     app.historyView.setMessage('');
     app.historyView.setGamesTitle(this.selectedPlayerName());
 
-    let won = 0;
-    let lost = 0;
-    let drawn = 0;
-
     try {
       const games = await history.getPlayerGames(playerid);
-      const entries = await this.loadGames(games.map(game => game.gameid));
-
-      const rows = entries.map((entry, index) => {
-        const result = this.resultForPlayer(entry.moves, playerid);
-
-        if (result.kind === 'win') won++;
-        if (result.kind === 'loss') lost++;
-        if (result.kind === 'draw') drawn++;
-
-        return {
-          gameid: entry.gameid,
-          label: `GAME ${index + 1}`,
-          room: history.roomFor(entry.gameid) || 'NO ROOM',
-          opponent: result.opponent,
-          resultLabel: result.label,
-          resultKind: result.kind,
-          date: entry.moves[0]?.datesave || '',
-          movesCount: entry.moves.length
-        };
-      });
+      const rows = games.map((game, index) => ({
+        gameid: game.gameid,
+        label: `GAME ${index + 1}`,
+        room: history.roomFor(game.gameid) || 'NO ROOM',
+        opponent: '—',
+        resultLabel: 'SELECT TO VIEW',
+        resultKind: 'playing',
+        date: '—',
+        movesCount: '—'
+      }));
 
       this.historyRows = rows;
-      app.historyView.setSummary(`PLAYED ${rows.length} · WON ${won} · LOST ${lost} · DRAW ${drawn}`);
+      app.historyView.setSummary(`PLAYED ${rows.length}`);
       app.historyView.showGameRows(rows);
 
       if (rows.length === 0) {
@@ -143,39 +115,9 @@ export class ControllerStartup {
     } catch (error) {
       this.historyRows = [];
       app.historyView.showGameRows([]);
-      app.historyView.setSummary('PLAYED 0 · WON 0 · LOST 0 · DRAW 0');
+      app.historyView.setSummary('PLAYED 0');
       app.historyView.setMessage(error.message || 'Record not found.');
     }
-  }
-
-  discoverPlayers() {
-    const { history } = this;
-    const byId = new Map();
-
-    Object.values(this.gameMoves || {}).forEach(moves => {
-      moves.forEach(move => {
-        if (move.playerid && !byId.has(move.playerid)) {
-          byId.set(move.playerid, {
-            playerid: move.playerid,
-            name: move.playerName || `Player ${move.symbol}`
-          });
-        }
-      });
-    });
-
-    const mine = history.playerId();
-    const myName = history.playerName();
-
-    if (!byId.has(mine) && myName) {
-      byId.set(mine, { playerid: mine, name: myName });
-    }
-
-    const players = [...byId.values()];
-
-    players.sort((a, b) =>
-      Number(b.playerid === mine) - Number(a.playerid === mine) || a.name.localeCompare(b.name));
-
-    return players;
   }
 
   selectedPlayerName() {
@@ -195,8 +137,8 @@ export class ControllerStartup {
     app.historyView.setTitle('MATCH HISTORY');
 
     try {
-      const games = await history.getAllGames();
-      const entries = await this.loadGames(games.map(game => game.gameid));
+      const games = await history.getPlayerGames(history.playerId());
+      const entries = games.map(game => ({ gameid: game.gameid, moves: [] }));
 
       this.rooms = this.groupByRoom(entries);
 
@@ -237,20 +179,16 @@ export class ControllerStartup {
     app.historyView.setSummary(`${this.roomTitle(room)} · ${group.games.length} GAMES PLAYED`);
     app.historyView.setRoomsBackVisible(true);
 
-    const rows = group.games.map((entry, index) => {
-      const result = this.resultAbsolute(entry.moves);
-
-      return {
+    const rows = group.games.map((entry, index) => ({
         gameid: entry.gameid,
         label: `GAME ${index + 1}`,
         room: group.room,
-        opponent: `${this.nameOf(entry.moves, 'X')} vs ${this.nameOf(entry.moves, 'O')}`,
-        resultLabel: result.label,
-        resultKind: result.kind,
-        date: entry.moves[0]?.datesave || '',
-        movesCount: entry.moves.length
-      };
-    });
+        opponent: '—',
+        resultLabel: 'SELECT TO VIEW',
+        resultKind: 'playing',
+        date: '—',
+        movesCount: '—'
+      }));
 
     this.historyRows = rows;
     app.historyView.showGameRows(rows);
@@ -311,25 +249,6 @@ export class ControllerStartup {
   backFromHistory() {
     this.stopReplay();
     this.app.showView(VIEW.LANDING);
-  }
-
-  async loadGames(gameids) {
-    const { history } = this;
-
-    return Promise.all(gameids.map(async gameid => {
-      if (this.gameMoves[gameid]) {
-        return { gameid, moves: this.gameMoves[gameid] };
-      }
-
-      try {
-        const moves = await history.getGame(gameid);
-        this.gameMoves[gameid] = moves;
-        return { gameid, moves };
-      } catch {
-        this.gameMoves[gameid] = [];
-        return { gameid, moves: [] };
-      }
-    }));
   }
 
   groupByRoom(entries) {
