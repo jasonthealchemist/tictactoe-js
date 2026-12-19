@@ -86,6 +86,8 @@ export class HistoryApi {
   }
 
   saveMove(move) {
+    const name = this.playerName() || `Player ${move.symbol}`;
+    this.registerPlayer(move.playerid, name).catch(() => {});
     const body = {
       gameid: move.gameid,
       playerid: move.playerid,
@@ -98,6 +100,19 @@ export class HistoryApi {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body)
     });
+  }
+
+  async registerPlayer(playerid = this.playerId(), name = this.playerName()) {
+    if (!name.trim()) return;
+    await this.request('/players/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ playerid, name: name.trim() })
+    });
+  }
+
+  async getPlayers() {
+    return this.request('/players');
   }
 
   async getAllGames() {

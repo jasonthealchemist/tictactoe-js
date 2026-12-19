@@ -23,7 +23,10 @@ export class ControllerStartup {
     landing.onJoin(() => this.safely(() => this.joinRoom()));
     landing.onWatch(() => this.safely(() => this.watchRoom()));
     landing.onHistory(() => this.openHistory());
-    landing.onName(name => this.history.setPlayerName(name));
+    landing.onName(name => {
+      const clean = this.history.setPlayerName(name);
+      if (clean) this.history.registerPlayer(this.history.playerId(), clean).catch(() => {});
+    });
     landing.onResume(id => this.safely(() => this.resumeSaved(id)));
   }
 
@@ -76,7 +79,15 @@ export class ControllerStartup {
 
   async openPlayerList() {
     const mine = this.history.playerId();
-    this.players = [{ playerid: mine, name: this.history.playerName() || 'YOU' }];
+    const names = new Map();
+    try {
+      (await this.history.getPlayers()).forEach(player => names.set(player.playerid, player.name || player.playerid));
+    } catch {
+      // The current player remains selectable if the directory is unavailable.
+    }
+    names.set(mine, this.history.playerName() || 'YOU');
+    this.players = [...names].map(([playerid, name]) => ({ playerid, name }))
+      .sort((a, b) => a.playerid === mine ? -1 : b.playerid === mine ? 1 : a.name.localeCompare(b.name));
     this.selectedPlayerId = mine;
     this.app.historyView.showPlayers(this.players, mine);
     await this.renderPlayerGames(mine);
