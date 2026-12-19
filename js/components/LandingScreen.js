@@ -15,7 +15,13 @@ export class LandingScreen extends Component {
     this.resumeList = document.createElement('div');
     this.resumeHandler = () => {};
 
+    this.nameRow = document.createElement('div');
+    this.nameActions = document.createElement('div');
     this.nameInput = document.createElement('input');
+    this.saveNameButton = document.createElement('button');
+    this.cancelNameButton = document.createElement('button');
+    this.savedName = '';
+    this.saveNameHandler = () => {};
 
     this.createButton = document.createElement('button');
 
@@ -53,6 +59,17 @@ export class LandingScreen extends Component {
     this.nameInput.placeholder = 'YOUR NAME';
     this.nameInput.autocomplete = 'off';
     this.nameInput.setAttribute('aria-label', 'Your player name');
+    this.nameRow.className = 'player-name-row';
+    this.nameActions.className = 'player-name-actions';
+    this.saveNameButton.type = 'button';
+    this.saveNameButton.className = 'btn alt';
+    this.saveNameButton.textContent = 'SAVE';
+    this.saveNameButton.addEventListener('click', () => this.saveNameHandler(this.nameInput.value.trim()));
+    this.cancelNameButton.type = 'button';
+    this.cancelNameButton.className = 'btn alt';
+    this.cancelNameButton.textContent = 'CANCEL';
+    this.cancelNameButton.addEventListener('click', () => this.setName(this.savedName));
+    this.nameInput.addEventListener('input', () => this.updateNameActions());
 
     this.createButton.id = 'btn-create';
     this.createButton.className = 'btn';
@@ -101,6 +118,7 @@ export class LandingScreen extends Component {
 
   appendElements() {
     this.steps.append(...this.stepItems);
+    this.appendNameRow();
 
     this.joinRow.append(
       this.codeInput,
@@ -114,7 +132,7 @@ export class LandingScreen extends Component {
       this.subtitle,
       this.steps,
       this.resumeBox,
-      this.nameInput,
+      this.nameRow,
       this.createButton,
       this.joinRow,
       this.historyButton,
@@ -124,7 +142,7 @@ export class LandingScreen extends Component {
 
 
   onName(handler) {
-    this.nameInput.addEventListener('input', event => handler(event.target.value));
+    this.saveNameHandler = handler;
   }
 
   getName() {
@@ -132,7 +150,24 @@ export class LandingScreen extends Component {
   }
 
   setName(name) {
-    this.nameInput.value = name || '';
+    this.savedName = name || '';
+    this.nameInput.value = this.savedName;
+    this.updateNameActions();
+  }
+
+  updateNameActions() {
+    const dirty = this.nameInput.value.trim() !== this.savedName;
+    this.saveNameButton.disabled = !dirty;
+    this.cancelNameButton.disabled = !dirty;
+  }
+
+  commitName(name) {
+    this.setName(name);
+  }
+
+  appendNameRow() {
+    this.nameActions.append(this.saveNameButton, this.cancelNameButton);
+    this.nameRow.append(this.nameInput, this.nameActions);
   }
 
   onCreate(handler) {

@@ -1,21 +1,3 @@
-/* =========================================================
-   fit.css: one-screen responsive layer
-   1. Variables
-   2. Page and card sizing
-   3. Shared controls and text
-   4. Landing screen
-   5. Game screen (HUD, board)
-   6. Dialogs and toast
-   7. History: lists, tables, summary
-   8. History: moves and replay
-   9. Pager
-   10. Container queries (compact tables)
-   11. Landscape (short, wide screens)
-   ========================================================= */
-
-
-/* ---------- 1. Variables ---------- */
-
 :root {
     --gap: max(8px, 2vmin);
     --avail-w: calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - 2 * var(--gap));
@@ -83,13 +65,10 @@ input { font-size: max(16px, 2.6cqw); min-height: var(--touch); }
 /* ---------- 4. Landing screen ---------- */
 
 .landing { justify-content: space-evenly; gap: 1.6cqw; }
-
 .howto { font-size: max(16px, 4.6cqw); padding: 2cqw 3cqw 2cqw 7cqw; line-height: 1.05; }
 .howto li + li { margin-top: 0.6cqw; }
-
 .resume { width: 100%; gap: 1cqw; padding: 1.4cqw 3cqw; }
 .resume .btn { padding: 1.2cqw 2.4cqw; min-height: 0; }
-
 .landing:has(.resume:not([hidden])) .howto { font-size: max(14px, 3.6cqw); padding-block: 1.2cqw; }
 
 
@@ -252,7 +231,7 @@ input { font-size: max(16px, 2.6cqw); min-height: var(--touch); }
     .landing > .sub { grid-area: sub; }
     .landing > .howto { grid-area: howto; width: auto; align-self: center; }
     .landing > .resume { grid-area: resume; }
-    .landing > #player-name { grid-area: name; width: 100%; }
+    .landing > .player-name-row { grid-area: name; width: 100%; }
     .landing > #btn-create { grid-area: create; justify-self: center; }
     .landing > .join { grid-area: join; width: 100%; flex-wrap: wrap; }
     .landing .join input { flex: 1 1 30cqw; min-width: 0; }
@@ -380,4 +359,24 @@ input { font-size: max(16px, 2.6cqw); min-height: var(--touch); }
     .pager { gap: 3cqw; margin: 0; }
     .history-table { font-size: max(13px, 2.4cqw); }
     .btn { min-height: 34px; }
+}
+
+
+/* Match the name field, paired actions, and primary action widths */
+.landing > .player-name-row { width: 100%; align-self: stretch; }
+.landing .player-name-row input { width: 80%; max-width: 22rem; margin-inline: auto; }
+.landing .player-name-actions { width: 60%; max-width: 22rem; margin-inline: auto; gap: 0.6rem; }
+.landing .player-name-actions .btn { flex: 1 1 0; width: auto; min-width: 0; }
+.landing > #btn-create { width: 60%; max-width: 22rem; justify-self: center; }
+@media (max-width: 36rem) {
+  .landing .player-name-row input,
+  .landing .player-name-actions,
+  .landing > #btn-create { width: 80%; }
+}
+/* Give the name control a full row so its 80% width is relative to the landing panel. */
+.landing > .player-name-row { grid-area: auto; grid-column: 1 / -1; width: 100%; }
+.landing .player-name-row input { width: 80% !important; }
+@media (max-width: 36rem) {
+  .landing > .player-name-row { grid-column: auto; }
+  .landing .player-name-row input { width: 80% !important; }
 }

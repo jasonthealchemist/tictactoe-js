@@ -86,8 +86,6 @@ export class HistoryApi {
   }
 
   saveMove(move) {
-    const name = this.playerName() || `Player ${move.symbol}`;
-    this.registerPlayer(move.playerid, name).catch(() => {});
     const body = {
       gameid: move.gameid,
       playerid: move.playerid,
@@ -112,7 +110,8 @@ export class HistoryApi {
   }
 
   async getPlayers() {
-    return this.request('/players');
+    const data = await this.request('/players');
+    return data.list || [];
   }
 
   async getAllGames() {

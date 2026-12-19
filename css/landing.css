@@ -2,14 +2,12 @@
     align-items: center;
     justify-content: center;
     gap: 2.2cqw;
-
     text-align: center;
     overflow-y: auto;
 }
 
 .sub {
     margin: 0;
-
     font: 400 clamp(12px, 3cqw, 20px) var(--px);
     color: var(--o-text);
 }
@@ -17,11 +15,9 @@
 .howto {
     margin: 0;
     padding: 2cqw 3cqw 2cqw 7cqw;
-
     text-align: left;
     font-size: clamp(20px, 4.6cqw, 34px);
     line-height: 1.15;
-
     color: #d6e0f5;
     border: 0.8cqw solid var(--navy-2);
     background: rgba(0, 0, 0, 0.25);
@@ -41,7 +37,6 @@
     flex-direction: column;
     align-items: center;
     gap: 1.6cqw;
-
     padding: 2cqw 3cqw;
 
     border: 0.8cqw dashed var(--yellow);
@@ -69,12 +64,9 @@
 input {
     width: 30cqw;
     padding: 1.4cqw;
-
     text-align: center;
     text-transform: uppercase;
-
     font: 400 clamp(16px, 3.2cqw, 22px) var(--px);
-
     color: #fff;
     background: #000;
     border: 0.7cqw solid var(--navy-2);
@@ -85,4 +77,6 @@ input:focus {
     outline: none;
 }
 
-
+.player-name-row { width: 100%; }
+.player-name-row input { display: block; width: 100%; }
+.player-name-actions { display: flex; justify-content: center; gap: 0.6rem; margin-top: 0.5rem; }

@@ -1,4 +1,4 @@
-import { CONFIG, VIEW } from '../../config.js';
+﻿import { CONFIG, VIEW } from '../../config.js';
 
 export class ControllerStartup {
 
@@ -25,7 +25,12 @@ export class ControllerStartup {
     landing.onHistory(() => this.openHistory());
     landing.onName(name => {
       const clean = this.history.setPlayerName(name);
-      if (clean) this.history.registerPlayer(this.history.playerId(), clean).catch(() => {});
+      if (clean) {
+        this.history.registerPlayer(this.history.playerId(), clean).then(() => {
+          landing.commitName(clean);
+          landing.setMessage('Player name saved.');
+        }).catch(error => landing.setMessage(error.message || 'Could not save player name.'));
+      }
     });
     landing.onResume(id => this.safely(() => this.resumeSaved(id)));
   }
@@ -85,7 +90,7 @@ export class ControllerStartup {
     } catch {
       // The current player remains selectable if the directory is unavailable.
     }
-    names.set(mine, this.history.playerName() || 'YOU');
+    names.set(mine, this.history.playerName() || mine);
     this.players = [...names].map(([playerid, name]) => ({ playerid, name }))
       .sort((a, b) => a.playerid === mine ? -1 : b.playerid === mine ? 1 : a.name.localeCompare(b.name));
     this.selectedPlayerId = mine;
@@ -105,16 +110,23 @@ export class ControllerStartup {
 
     try {
       const games = await history.getPlayerGames(playerid);
-      const rows = games.map((game, index) => ({
-        gameid: game.gameid,
-        label: `GAME ${index + 1}`,
-        room: history.roomFor(game.gameid) || 'NO ROOM',
-        opponent: '—',
-        resultLabel: 'SELECT TO VIEW',
-        resultKind: 'playing',
-        date: '—',
-        movesCount: '—'
-      }));
+      const rows = games.map((game, index) => {
+        const result = game.result || 'INCOMPLETE';
+        const kind = result.startsWith('WIN') ? 'win' : result.startsWith('LOST') ? 'loss'
+          : result.startsWith('DRAW') ? 'draw' : 'playing';
+        return {
+          gameid: game.gameid,
+          label: `GAME ${game.gameNumber || index + 1}`,
+          room: history.roomFor(game.gameid) || 'NO ROOM',
+          playerX: game.playerX || '—',
+          playerO: game.playerO || '—',
+          opponent: game.opponent || '—',
+          resultLabel: result,
+          resultKind: kind,
+          date: game.datestart || '—',
+          movesCount: game.totalMoves ?? '—'
+        };
+      });
 
       this.historyRows = rows;
       app.historyView.setSummary(`PLAYED ${rows.length}`);
@@ -149,7 +161,7 @@ export class ControllerStartup {
 
     try {
       const games = await history.getAllGames();
-      const entries = games.map(game => ({ gameid: game.gameid, moves: [] }));
+      const entries = games.map(game => ({ ...game, moves: [] }));
 
       this.rooms = this.groupByRoom(entries);
 
@@ -160,7 +172,7 @@ export class ControllerStartup {
         playerO: room.playerO
       }));
 
-      app.historyView.setSummary(`${rows.length} ROOMS · ${entries.length} GAMES PLAYED`);
+      app.historyView.setSummary(`${rows.length} ROOMS - ${entries.length} GAMES PLAYED`);
       app.historyView.showRooms(rows);
 
       if (rows.length === 0) {
@@ -187,19 +199,28 @@ export class ControllerStartup {
     app.historyView.clearGame();
     app.historyView.setMessage('');
     app.historyView.setTitle(this.roomTitle(room));
-    app.historyView.setSummary(`${this.roomTitle(room)} · ${group.games.length} GAMES PLAYED`);
+    app.historyView.setSummary(`${this.roomTitle(room)} - ${group.games.length} GAMES PLAYED`);
     app.historyView.setRoomsBackVisible(true);
 
-    const rows = group.games.map((entry, index) => ({
+    const rows = group.games.map((entry, index) => {
+      const playerX = entry.playerX || 'Player X';
+      const playerO = entry.playerO || 'Player O';
+      const result = entry.result || 'INCOMPLETE';
+      const kind = result.startsWith('X WON') || result.startsWith('O WON') ? 'win'
+        : result === 'DRAW' ? 'draw' : 'playing';
+      return {
         gameid: entry.gameid,
         label: `GAME ${index + 1}`,
         room: group.room,
-        opponent: '—',
-        resultLabel: 'SELECT TO VIEW',
-        resultKind: 'playing',
-        date: '—',
-        movesCount: '—'
-      }));
+        playerX,
+        playerO,
+        opponent: `${playerX} vs ${playerO}`,
+        resultLabel: result,
+        resultKind: kind,
+        date: entry.datestart || '-',
+        movesCount: entry.totalMoves ?? '-'
+      };
+    });
 
     this.historyRows = rows;
     app.historyView.showGameRows(rows);
@@ -224,9 +245,9 @@ export class ControllerStartup {
         const room = this.historyRoom || history.roomFor(gameid) || 'NO ROOM';
         const result = this.rules.evaluate(this.finalBoard(moves));
 
-        heading = `${this.roomTitle(room)} · ${label}`;
+        heading = `${this.roomTitle(room)} - ${label}`;
         outcome = !result
-          ? { text: `INCOMPLETE — NEXT TURN: ${this.nextTurnName(moves)}`, kind: 'playing' }
+          ? { text: `INCOMPLETE - NEXT TURN: ${this.nextTurnName(moves)}`, kind: 'playing' }
           : !result.winner
             ? { text: 'DRAW', kind: 'draw' }
             : { text: `${this.nameOf(moves, result.winner)} (${result.winner}) WON`, kind: 'win' };
@@ -237,10 +258,10 @@ export class ControllerStartup {
         const mine = moves.find(move => move.playerid === selectedId);
         const selectedName = mine ? this.nameOf(moves, mine.symbol) : 'YOU';
 
-        heading = `${label} · ${this.roomTitle(history.roomFor(gameid) || 'NO ROOM')}`;
+        heading = `${label} - ${this.roomTitle(history.roomFor(gameid) || 'NO ROOM')}`;
         outcome = {
           text: result.kind === 'playing'
-              ? `INCOMPLETE — NEXT TURN: ${this.nextTurnName(moves)}`
+              ? `INCOMPLETE - NEXT TURN: ${this.nextTurnName(moves)}`
               : result.kind === 'draw'
                 ? 'DRAW'
                 : result.kind === 'win'
@@ -275,11 +296,8 @@ export class ControllerStartup {
       const group = byRoom.get(room);
       group.games.push(entry);
 
-      const xMove = entry.moves.find(move => move.symbol === 'X');
-      const oMove = entry.moves.find(move => move.symbol === 'O');
-
-      if (xMove?.playerName) group.playerX = xMove.playerName;
-      if (oMove?.playerName) group.playerO = oMove.playerName;
+      if (entry.playerX) group.playerX = entry.playerX;
+      if (entry.playerO) group.playerO = entry.playerO;
     });
 
     const rooms = [...byRoom.values()];
@@ -289,7 +307,7 @@ export class ControllerStartup {
 
     rooms.forEach(room => {
       room.games.sort((a, b) =>
-        (a.moves[0]?.datesave || '').localeCompare(b.moves[0]?.datesave || ''));
+        (a.datestart || '').localeCompare(b.datestart || ''));
     });
 
     return rooms;
@@ -319,7 +337,7 @@ export class ControllerStartup {
     const mine = (moves || []).find(move => move.playerid === playerid);
 
     if (!mine) {
-      return '—';
+      return '-';
     }
 
     return this.nameOf(moves, mine.symbol === 'X' ? 'O' : 'X');
@@ -447,3 +465,6 @@ export class ControllerStartup {
   }
 
 }
+
+
+

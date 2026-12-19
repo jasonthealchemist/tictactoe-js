@@ -279,7 +279,7 @@ export class HistoryScreen extends Component {
   }
 
   showGameRows(games) {
-    this.fillHead(this.gamesHead, ['GAME', 'ROOM', 'OPPONENT', 'RESULT', 'DATE', 'MOVES', '']);
+    this.fillHead(this.gamesHead, ['GAME', 'ROOM', 'X PLAYER', 'O PLAYER', 'OPPONENT', 'RESULT', 'DATE', 'MOVES', '']);
 
     const rows = games.map(game => {
       const row = document.createElement('tr');
@@ -287,6 +287,8 @@ export class HistoryScreen extends Component {
       row.append(
         this.cell(game.label),
         this.cell(game.room),
+        this.cell(game.playerX),
+        this.cell(game.playerO),
         this.cell(game.opponent),
         this.cell(game.resultLabel, `result-${game.resultKind}`),
         this.cell(game.date),
