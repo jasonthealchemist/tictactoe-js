@@ -137,7 +137,7 @@ export class ControllerStartup {
     app.historyView.setTitle('MATCH HISTORY');
 
     try {
-      const games = await history.getPlayerGames(history.playerId());
+      const games = await history.getAllGames();
       const entries = games.map(game => ({ gameid: game.gameid, moves: [] }));
 
       this.rooms = this.groupByRoom(entries);
@@ -162,7 +162,7 @@ export class ControllerStartup {
     }
   }
 
-  openRoom(room) {
+  async openRoom(room) {
     const { app } = this;
     const group = (this.rooms || []).find(entry => entry.room === room);
 

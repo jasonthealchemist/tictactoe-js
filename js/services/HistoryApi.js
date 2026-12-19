@@ -86,14 +86,23 @@ export class HistoryApi {
   }
 
   saveMove(move) {
-    const cleanName = String(move.playerName || '').replace(/[,\r\n]/g, '').trim().slice(0, 50);
-    move.playerName = cleanName || `Player ${move.symbol}`;
-
+    const body = {
+      gameid: move.gameid,
+      playerid: move.playerid,
+      symbol: move.symbol,
+      location: move.location,
+      datesave: move.datesave
+    };
     return this.request('/games/save', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(move)
+      body: JSON.stringify(body)
     });
+  }
+
+  async getAllGames() {
+    const data = await this.request('/games');
+    return data.list || [];
   }
 
   async getPlayerGames(playerid = this.playerId()) {
