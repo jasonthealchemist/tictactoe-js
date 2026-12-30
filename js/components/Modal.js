@@ -74,7 +74,6 @@ export class Modal extends Component {
     });
   }
 
-
   open() {
     this.setVisible(true);
   }

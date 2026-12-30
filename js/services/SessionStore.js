@@ -9,7 +9,6 @@ export class SessionStore {
     this.tab = tab;
   }
 
-
   get tabId() {
     try {
       return this.tab.getItem(CONFIG.TAB_KEY);
@@ -28,7 +27,6 @@ export class SessionStore {
     } catch {
     }
   }
-
 
   readRecord(id) {
     try {
@@ -71,7 +69,6 @@ export class SessionStore {
 
     return ids;
   }
-
 
   maxAge(snapshot) {
     return snapshot.role === ROLE.SPECTATOR

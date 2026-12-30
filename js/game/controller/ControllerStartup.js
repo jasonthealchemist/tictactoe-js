@@ -1,4 +1,4 @@
-﻿import { CONFIG, VIEW } from '../../config.js';
+import { CONFIG, VIEW } from '../../config.js';
 
 export class ControllerStartup {
 
@@ -88,7 +88,6 @@ export class ControllerStartup {
     try {
       (await this.history.getPlayers()).forEach(player => names.set(player.playerid, player.name || player.playerid));
     } catch {
-      // The current player remains selectable if the directory is unavailable.
     }
     names.set(mine, this.history.playerName() || mine);
     this.players = [...names].map(([playerid, name]) => ({ playerid, name }))
@@ -296,8 +295,12 @@ export class ControllerStartup {
       const group = byRoom.get(room);
       group.games.push(entry);
 
-      if (entry.playerX) group.playerX = entry.playerX;
-      if (entry.playerO) group.playerO = entry.playerO;
+      if (entry.playerX) {
+        group.playerX = entry.playerX;
+      }
+      if (entry.playerO) {
+        group.playerO = entry.playerO;
+      }
     });
 
     const rooms = [...byRoom.values()];
@@ -465,6 +468,3 @@ export class ControllerStartup {
   }
 
 }
-
-
-

@@ -77,6 +77,16 @@ input:focus {
     outline: none;
 }
 
-.player-name-row { width: 100%; }
-.player-name-row input { display: block; width: 100%; }
-.player-name-actions { display: flex; justify-content: center; gap: 0.6rem; margin-top: 0.5rem; }
+.player-name-row {
+    width: 100%;
+}
+.player-name-row input {
+    display: block;
+    width: 100%;
+}
+.player-name-actions {
+    display: flex;
+    justify-content: center;
+    gap: 0.6rem;
+    margin-top: 0.5rem;
+}

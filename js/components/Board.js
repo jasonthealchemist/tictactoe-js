@@ -52,11 +52,9 @@ export class Board extends Component {
     });
   }
 
-
   onCellClick(handler) {
     this.clickHandler = handler;
   }
-
 
   placeMark(index, mark) {
     this.cells[index].classList.add('taken');

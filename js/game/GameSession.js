@@ -38,7 +38,6 @@ export class GameSession {
     this.clear();
   }
 
-
   clear() {
     Object.assign(this, {
       id: '',
@@ -56,8 +55,6 @@ export class GameSession {
       scores: { you: 0, opp: 0, draws: 0 }
     });
   }
-
-
 
   begin({ role, seat = null, code, key = code, round = 1, mark, phase, board }) {
     this.token++;
@@ -95,8 +92,6 @@ export class GameSession {
     this.phase = PHASE.IDLE;
   }
 
-
-
   snapshot() {
     return {
       id: this.id,
@@ -112,7 +107,6 @@ export class GameSession {
       scores: { ...this.scores }
     };
   }
-
 
   restore(saved) {
     this.token++;
@@ -149,7 +143,6 @@ export class GameSession {
   roundKey(round) {
     return `${this.baseKey}-${round}`;
   }
-
 
   recordResult(winner) {
     if (this.isSpectator) {

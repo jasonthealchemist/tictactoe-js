@@ -12,12 +12,12 @@ export class GameRules {
     const lines = [];
 
     indexes.forEach(a => {
-      lines.push(indexes.map(b => a * size + b));   
-      lines.push(indexes.map(b => b * size + a));   
+      lines.push(indexes.map(b => a * size + b));
+      lines.push(indexes.map(b => b * size + a));
     });
 
-    lines.push(indexes.map(b => b * size + b));                 
-    lines.push(indexes.map(b => b * size + (size - 1 - b)));    
+    lines.push(indexes.map(b => b * size + b));
+    lines.push(indexes.map(b => b * size + (size - 1 - b)));
 
     return lines;
   }

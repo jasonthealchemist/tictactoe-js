@@ -43,7 +43,6 @@ export class ApiClient {
     return ApiClient.parseBoard(answer);
   }
 
-
   async move(key, tile, row, column) {
     const answer = await this.call(ENDPOINT.MOVE, { key, tile, y: row, x: column });
 
@@ -53,8 +52,6 @@ export class ApiClient {
   reset(key) {
     return this.call(ENDPOINT.RESET, { key });
   }
-
-
 
   sendWhileLeaving(endpoint, params) {
     try {

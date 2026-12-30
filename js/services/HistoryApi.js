@@ -101,7 +101,9 @@ export class HistoryApi {
   }
 
   async registerPlayer(playerid = this.playerId(), name = this.playerName()) {
-    if (!name.trim()) return;
+    if (!name.trim()) {
+      return;
+    }
     await this.request('/players/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

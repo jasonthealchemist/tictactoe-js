@@ -3,7 +3,6 @@ import { BACKGROUND } from '../config.js';
 import { BACKGROUND_SPRITES } from '../assets/BackgroundSprites.js';
 import { svgElement } from '../utils.js';
 
-
 export class Background extends Component {
 
   initializeElements() {
@@ -37,7 +36,6 @@ export class Background extends Component {
     );
   }
 
-
   layer(className) {
     const element = document.createElement('div');
 
@@ -45,7 +43,6 @@ export class Background extends Component {
 
     return element;
   }
-
 
   sprite(name) {
     const { rows, pixel } = BACKGROUND_SPRITES[name];

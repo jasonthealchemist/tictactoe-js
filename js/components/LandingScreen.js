@@ -100,7 +100,6 @@ export class LandingScreen extends Component {
     this.message.setAttribute('role', 'alert');
   }
 
-
   fillSteps() {
     this.stepItems.forEach((item, index) => {
       HOW_TO_PLAY[index].forEach(([text, bold]) => {
@@ -114,7 +113,6 @@ export class LandingScreen extends Component {
       });
     });
   }
-
 
   appendElements() {
     this.steps.append(...this.stepItems);
@@ -139,7 +137,6 @@ export class LandingScreen extends Component {
       this.message
     );
   }
-
 
   onName(handler) {
     this.saveNameHandler = handler;
@@ -195,7 +192,6 @@ export class LandingScreen extends Component {
   onResume(handler) {
     this.resumeHandler = handler;
   }
-
 
   setResumeOffers(offers) {
     const buttons = offers.map(({ id, label }) => {
